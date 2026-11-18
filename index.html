@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كتالوج المتجر</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:#f7f5f0;--surface:#fff;--text:#26251f;
+  --muted:#858279;--accent:#79664c;--line:#e9e6df;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:'IBM Plex Sans Arabic',Arial,sans-serif;
+}
+button{font:inherit;cursor:pointer}
+header{
+  background:var(--surface);padding:25px 20px;
+  text-align:center;border-bottom:1px solid var(--line);
+}
+.logo{font-size:25px;font-weight:700}
+.subtitle{color:var(--muted);font-size:13px;margin-top:5px}
+.topbar{
+  max-width:1050px;margin:20px auto;padding:0 18px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.topbar h2{font-size:20px;margin:0}
+.cart-btn{
+  background:var(--text);color:white;border:0;
+  padding:11px 17px;border-radius:30px;
+}
+.cart-count{
+  display:inline-flex;background:white;color:#26251f;
+  border-radius:50%;width:21px;height:21px;
+  align-items:center;justify-content:center;
+  font-size:12px;margin-right:5px;
+}
+.categories{
+  display:flex;gap:9px;overflow:auto;
+  max-width:1050px;margin:0 auto 22px;padding:0 18px;
+}
+.category{
+  border:1px solid var(--line);background:white;
+  color:var(--text);border-radius:25px;padding:9px 18px;
+  white-space:nowrap;
+}
+.category.active{background:var(--text);color:white}
+.products{
+  max-width:1050px;margin:auto;padding:0 18px 50px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+}
+.card{
+  background:white;border:1px solid var(--line);
+  border-radius:13px;overflow:hidden;
+}
+.card img{
+  width:100%;aspect-ratio:1/1;object-fit:cover;
+  background:#eee;display:block;
+}
+.info{padding:12px}
+.info h3{font-size:15px;margin:0 0 5px}
+.description{font-size:12px;color:var(--muted);margin:0 0 12px}
+.price{font-weight:700;margin-bottom:12px}
+.add{
+  width:100%;border:0;background:var(--text);
+  color:white;padding:11px;border-radius:7px;
+}
+.drawer-bg{
+  display:none;position:fixed;inset:0;
+  background:#0007;z-index:5;
+}
+.drawer-bg.show{display:block}
+.drawer{
+  position:fixed;z-index:6;top:0;left:0;
+  width:min(420px,100%);height:100%;
+  background:white;padding:22px;
+  transform:translateX(-105%);transition:.25s;
+  display:flex;flex-direction:column;
+}
+.drawer.open{transform:translateX(0)}
+.drawer-head{
+  display:flex;justify-content:space-between;
+  align-items:center;border-bottom:1px solid var(--line);
+  padding-bottom:15px;
+}
+.close{
+  border:0;background:#f1f0ed;border-radius:50%;
+  width:35px;height:35px;
+}
+.cart-items{overflow:auto;flex:1;padding-top:15px}
+.cart-item{
+  display:flex;gap:12px;padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+.cart-item img{
+  width:72px;height:80px;object-fit:cover;border-radius:8px;
+}
+.item-info{flex:1}
+.item-info h4{margin:0 0 5px;font-size:14px}
+.item-info p{margin:0 0 8px;color:var(--muted);font-size:13px}
+.quantity{display:flex;align-items:center;gap:12px}
+.quantity button{
+  border:1px solid var(--line);background:white;
+  width:27px;height:27px;border-radius:6px;
+}
+.remove{border:0;background:none;color:#a44;font-size:12px;margin-top:8px}
+.total{border-top:1px solid var(--line);padding-top:16px}
+.total-row{display:flex;justify-content:space-between;margin-bottom:15px}
+.checkout{
+  width:100%;border:0;background:#276b45;color:white;
+  padding:14px;border-radius:8px;font-weight:600;
+}
+.empty{text-align:center;color:var(--muted);padding:35px 5px}
+@media(min-width:650px){
+  .products{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+}
+@media(min-width:950px){
+  .products{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" id="storeName"></div>
+  <div class="subtitle" id="storeSubtitle"></div>
+</header>
+
+<div class="topbar">
+  <h2>منتجاتنا</h2>
+  <button class="cart-btn" onclick="openCart()">
+    سلة المشتريات <span class="cart-count" id="count">0</span>
+  </button>
+</div>
+
+<nav class="categories" id="categories"></nav>
+<main class="products" id="products"></main>
+
+<div class="drawer-bg" id="overlay" onclick="closeCart()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>سلة المشتريات</h3>
+    <button class="close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="total">
+    <div class="total-row">
+      <strong>الإجمالي</strong>
+      <strong id="total">0 ريال</strong>
+    </div>
+    <button class="checkout" onclick="checkout()">إتمام الطلب عبر واتساب</button>
+  </div>
+</aside>
+
+<script>
+const STORE = {
+  name: "متجر التجربة",
+  subtitle: "اختيارات تستحق الاقتناء",
+  whatsapp: "966500000000",
+  currency: "ريال"
+};
+</script>
+<script>
+const productsData=[
+  {id:1,name:"عطر فاخر",description:"رائحة أنيقة تدوم طويلاً",price:150,category:"عطور",image:"https://images.unsplash.com/photo-1541643600914-78b084683601?w=700"},
+  {id:2,name:"صندوق هدايا",description:"هدية بتفاصيل مميزة",price:120,category:"هدايا",image:"https://images.unsplash.com/photo-1513201099705-a9746e1e201f?w=700"},
+  {id:3,name:"عطر أنيق",description:"لمسة من الفخامة",price:180,category:"عطور",image:"https://images.unsplash.com/photo-1594035910387-fea47794261f?w=700"},
+  {id:4,name:"باقة مميزة",description:"تفاصيل جميلة لكل مناسبة",price:200,category:"هدايا",image:"https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=700"}
+];
+
+let cart=[];
+let activeCategory="الكل";
+
+function renderCategories(){
+  const cats=["الكل",...new Set(productsData.map(p=>p.category))];
+  document.getElementById("categories").innerHTML=cats.map(c=>
+    `<button class="category ${activeCategory===c?'active':''}" onclick="filterCategory('${c}')">${c}</button>`
+  ).join("");
+}
+
+function renderProducts(){
+  const list=activeCategory==="الكل"?productsData:productsData.filter(p=>p.category===activeCategory);
+  document.getElementById("products").innerHTML=list.map(p=>`
+    <article class="card">
+      <img src="${p.image}" alt="${p.name}" loading="lazy">
+      <div class="info">
+        <h3>${p.name}</h3>
+        <p class="description">${p.description}</p>
+        <div class="price">${p.price} ${STORE.currency}</div>
+        <button class="add" onclick="addToCart(${p.id})">أضف إلى السلة +</button>
+      </div>
+    </article>
+  `).join("");
+}
+
+function filterCategory(category){
+  activeCategory=category;
+  renderCategories();
+  renderProducts();
+}
+
+function addToCart(id){
+  const found=cart.find(i=>i.id===id);
+  if(found)found.qty++;
+  else cart.push({id,qty:1});
+  renderCart();
+}
+
+function changeQty(id,amount){
+  const item=cart.find(i=>i.id===id);
+  if(!item)return;
+  item.qty+=amount;
+  if(item.qty<=0)cart=cart.filter(i=>i.id!==id);
+  renderCart();
+}
+
+function removeItem(id){
+  cart=cart.filter(i=>i.id!==id);
+  renderCart();
+}
+
+function renderCart(){
+  const count=cart.reduce((s,i)=>s+i.qty,0);
+  const total=cart.reduce((s,i)=>s+productsData.find(p=>p.id===i.id).price*i.qty,0);
+
+  document.getElementById("count").textContent=count;
+  document.getElementById("total").textContent=total+" "+STORE.currency;
+
+  document.getElementById("cartItems").innerHTML=cart.length?cart.map(i=>{
+    const p=productsData.find(p=>p.id===i.id);
+    return `
+      <div class="cart-item">
+        <img src="${p.image}" alt="">
+        <div class="item-info">
+          <h4>${p.name}</h4>
+          <p>${p.price} ${STORE.currency}</p>
+          <div class="quantity">
+            <button onclick="changeQty(${p.id},1)">+</button>
+            <span>${i.qty}</span>
+            <button onclick="changeQty(${p.id},-1)">−</button>
+          </div>
+          <button class="remove" onclick="removeItem(${p.id})">حذف</button>
+        </div>
+      </div>`;
+  }).join(""):'<div class="empty">سلتك فارغة حاليًا</div>';
+}
+
+function openCart(){
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("overlay").classList.add("show");
+}
+
+function closeCart(){
+  document.getElementById("drawer").classList.remove("open");
+  document.getElementById("overlay").classList.remove("show");
+}
+
+function checkout(){
+  if(!cart.length){
+    alert("السلة فارغة، أضف منتجًا أولاً");
+    return;
+  }
+  const lines=cart.map(i=>{
+    const p=productsData.find(p=>p.id===i.id);
+    return `- ${p.name} × ${i.qty} = ${p.price*i.qty} ${STORE.currency}`;
+  });
+  const total=cart.reduce((s,i)=>s+productsData.find(p=>p.id===i.id).price*i.qty,0);
+  const message=`السلام عليكم، أرغب بطلب المنتجات التالية:\n\n${lines.join("\n")}\n\nالإجمالي: ${total} ${STORE.currency}`;
+  window.open(`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(message)}`,"_blank");
+}
+
+document.getElementById("storeName").textContent=STORE.name;
+document.getElementById("storeSubtitle").textContent=STORE.subtitle;
+
+renderCategories();
+renderProducts();
+renderCart();
+</script>
+</body>
+</html>
