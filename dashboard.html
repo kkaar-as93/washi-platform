@@ -1,0 +1,170 @@
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: corsHeaders() });
+    }
+
+    try {
+      // عرض منتجات المتجر للزوار
+      if (url.pathname === "/api/products" && request.method === "GET") {
+        const storeSlug = url.searchParams.get("store");
+
+        if (!storeSlug) {
+          return json({ error: "Store is required" }, 400);
+        }
+
+        const store = await env.DB.prepare(
+          "SELECT * FROM stores WHERE slug = ?"
+        ).bind(storeSlug).first();
+
+        if (!store) {
+          return json({ error: "Store not found" }, 404);
+        }
+
+        const products = await env.DB.prepare(
+          "SELECT * FROM products WHERE store_id = ? AND is_available = 1"
+        ).bind(store.id).all();
+
+        return json({
+          store: {
+            name: store.name,
+            whatsapp: store.whatsapp
+          },
+          products: products.results
+        });
+      }
+
+      // حماية جميع عمليات الإدارة
+      if (url.pathname.startsWith("/api/admin/")) {
+        if (!env.ADMIN_TOKEN) {
+          return json({ error: "Admin secret is not configured" }, 500);
+        }
+
+        if (request.headers.get("Authorization") !== `Bearer ${env.ADMIN_TOKEN}`) {
+          return json({ error: "Unauthorized" }, 401);
+        }
+      }
+
+      // إضافة منتج
+      if (url.pathname === "/api/admin/products" && request.method === "POST") {
+        const body = await request.json();
+
+        if (!body.store || !body.name || body.price === undefined ||
+            !Number.isFinite(Number(body.price)) || Number(body.price) < 0) {
+          return json({ error: "Invalid product data" }, 400);
+        }
+
+        const store = await env.DB.prepare(
+          "SELECT id FROM stores WHERE slug = ?"
+        ).bind(body.store).first();
+
+        if (!store) {
+          return json({ error: "Store not found" }, 404);
+        }
+
+        const result = await env.DB.prepare(`
+          INSERT INTO products
+          (store_id, name, description, price, image_url, category, is_available)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+        `).bind(
+          store.id,
+          body.name,
+          body.description || "",
+          Number(body.price),
+          body.image_url || "",
+          body.category || "عام",
+          body.is_available === false ? 0 : 1
+        ).run();
+
+        return json({
+          success: true,
+          id: result.meta.last_row_id
+        }, 201);
+      }
+
+      // تعديل منتج أو حذفه
+      const match = url.pathname.match(/^\/api\/admin\/products\/(\d+)$/);
+
+      if (match && ["PUT", "DELETE"].includes(request.method)) {
+        const productId = Number(match[1]);
+        const body = await request.json();
+
+        if (!body.store) {
+          return json({ error: "Store is required" }, 400);
+        }
+
+        const store = await env.DB.prepare(
+          "SELECT id FROM stores WHERE slug = ?"
+        ).bind(body.store).first();
+
+        if (!store) {
+          return json({ error: "Store not found" }, 404);
+        }
+
+        if (request.method === "DELETE") {
+          const result = await env.DB.prepare(
+            "DELETE FROM products WHERE id = ? AND store_id = ?"
+          ).bind(productId, store.id).run();
+
+          if (!result.meta.changes) {
+            return json({ error: "Product not found" }, 404);
+          }
+
+          return json({ success: true });
+        }
+
+        if (!body.name || body.price === undefined ||
+            !Number.isFinite(Number(body.price)) || Number(body.price) < 0) {
+          return json({ error: "Invalid product data" }, 400);
+        }
+
+        const result = await env.DB.prepare(`
+          UPDATE products
+          SET name = ?, description = ?, price = ?,
+              image_url = ?, category = ?, is_available = ?
+          WHERE id = ? AND store_id = ?
+        `).bind(
+          body.name,
+          body.description || "",
+          Number(body.price),
+          body.image_url || "",
+          body.category || "عام",
+          body.is_available === false ? 0 : 1,
+          productId,
+          store.id
+        ).run();
+
+        if (!result.meta.changes) {
+          return json({ error: "Product not found" }, 404);
+        }
+
+        return json({ success: true });
+      }
+
+      return json({ message: "Washi API is running" });
+
+    } catch (error) {
+      return json({ error: error.message }, 500);
+    }
+  }
+};
+
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization"
+  };
+}
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      ...corsHeaders()
+    }
+  });
+}
