@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>وَشْي | تسجيل الدخول</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'IBM Plex Sans Arabic',sans-serif;background:#f7f7f8;color:#191919;min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.visual{background:#171717;color:white;padding:55px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.logo{font-size:27px;font-weight:700;letter-spacing:-1px}
+.logo span{color:#c7a6ff}
+.visual-content{position:relative;z-index:1;max-width:480px}
+.visual h1{font-size:45px;line-height:1.5;margin:0 0 15px}
+.visual p{color:#b8b8b8;font-size:16px;line-height:2}
+.visual-bottom{color:#888;font-size:12px}
+.orb{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#65439c 0%,#302044 40%,transparent 70%);left:-140px;top:25%;opacity:.65}
+.main{display:flex;align-items:center;justify-content:center;padding:35px 24px}
+.panel{width:100%;max-width:410px}
+.mobile-logo{display:none;font-size:26px;font-weight:700;margin-bottom:45px}
+.tabs{display:flex;background:#ededf0;padding:5px;border-radius:12px;margin:28px 0}
+.tab{flex:1;border:0;background:transparent;padding:12px;border-radius:9px;font:inherit;color:#777;cursor:pointer}
+.tab.active{background:white;color:#191919;box-shadow:0 2px 7px #0000000c;font-weight:600}
+h2{font-size:27px;margin:0 0 8px}
+.subtitle{color:#888;font-size:14px;margin:0 0 25px}
+.field{margin-bottom:17px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
+input{width:100%;height:49px;border:1px solid #e5e5e8;border-radius:10px;padding:0 14px;font:inherit;font-size:14px;outline:none;background:white}
+input:focus{border-color:#8c61c5;box-shadow:0 0 0 3px #8c61c51a}
+.password-wrap{position:relative}
+.password-wrap input{padding-left:55px}
+.toggle{position:absolute;left:12px;top:14px;border:0;background:none;color:#888;cursor:pointer;font:inherit;font-size:12px}
+.forgot{display:block;text-align:left;color:#7650a9;font-size:12px;text-decoration:none;margin-top:-5px;margin-bottom:20px}
+.submit{width:100%;height:50px;border:0;border-radius:10px;background:#242124;color:white;font:inherit;font-weight:600;cursor:pointer}
+.submit:hover{background:#3b343d}
+.message{font-size:13px;margin-top:15px;color:#a33;min-height:20px}
+.terms{font-size:11px;color:#999;line-height:2;text-align:center;margin-top:25px}
+@media(max-width:800px){
+body{display:block;background:white}
+.visual{display:none}
+.main{min-height:100vh;padding:30px 23px}
+.panel{max-width:430px}
+.mobile-logo{display:block}
+}
+</style>
+</head>
+<body>
+<aside class="visual">
+<div class="orb"></div>
+<div class="logo">وَشْي<span>.</span></div>
+<div class="visual-content">
+<h1>متجرك يستحق<br>واجهة تليق به.</h1>
+<p>أنشئ كتالوجك الإلكتروني، نظّم منتجاتك، واستقبل طلبات عملائك من مكان واحد.</p>
+</div>
+<div class="visual-bottom">وَشْي — تجارتك بصورة أجمل</div>
+</aside>
+
+<main class="main">
+<div class="panel">
+<div class="mobile-logo">وَشْي<span style="color:#9b72c9">.</span></div>
+<h2 id="heading">مرحباً بعودتك</h2>
+<p class="subtitle" id="subtitle">سجّل دخولك للوصول إلى لوحة متجرك</p>
+
+<div class="tabs">
+<button class="tab active" id="loginTab" onclick="showForm('login')">تسجيل الدخول</button>
+<button class="tab" id="registerTab" onclick="showForm('register')">إنشاء حساب</button>
+</div>
+
+<form id="authForm" onsubmit="handleSubmit(event)">
+<div id="nameField" class="field" hidden>
+<label for="fullName">الاسم الكامل</label>
+<input id="fullName" type="text" placeholder="اكتب اسمك">
+</div>
+
+<div class="field">
+<label for="email">البريد الإلكتروني</label>
+<input id="email" type="email" placeholder="name@example.com" required>
+</div>
+
+<div class="field">
+<label for="password">كلمة المرور</label>
+<div class="password-wrap">
+<input id="password" type="password" placeholder="أدخل كلمة المرور" required minlength="8">
+<button class="toggle" type="button" onclick="togglePassword()">إظهار</button>
+</div>
+</div>
+
+<a href="#" class="forgot" id="forgotLink" onclick="forgotPassword(event)">نسيت كلمة المرور؟</a>
+
+<button class="submit" id="submitButton" type="submit">تسجيل الدخول</button>
+<div class="message" id="message" role="status"></div>
+</form>
+
+<div class="terms">بالمتابعة، أنت توافق على شروط الاستخدام وسياسة الخصوصية.</div>
+</div>
+</main>
+
+<script>
+let currentMode = "login";
+
+function showForm(mode){
+  currentMode = mode;
+  const registering = mode === "register";
+  document.getElementById("heading").textContent = registering ? "ابدأ رحلتك معنا" : "مرحباً بعودتك";
+  document.getElementById("subtitle").textContent = registering ? "أنشئ حسابك وابدأ تجهيز متجرك" : "سجّل دخولك للوصول إلى لوحة متجرك";
+  document.getElementById("nameField").hidden = !registering;
+  document.getElementById("fullName").required = registering;
+  document.getElementById("forgotLink").hidden = registering;
+  document.getElementById("submitButton").textContent = registering ? "إنشاء الحساب" : "تسجيل الدخول";
+  document.getElementById("loginTab").classList.toggle("active",!registering);
+  document.getElementById("registerTab").classList.toggle("active",registering);
+  document.getElementById("message").textContent = "";
+}
+
+function togglePassword(){
+  const input = document.getElementById("password");
+  const button = document.querySelector(".toggle");
+  input.type = input.type === "password" ? "text" : "password";
+  button.textContent = input.type === "password" ? "إظهار" : "إخفاء";
+}
+
+function handleSubmit(event){
+  event.preventDefault();
+  document.getElementById("message").textContent =
+    "واجهة التسجيل جاهزة، وسيتم ربط الحسابات الآمنة بقاعدة البيانات في الخطوة التالية.";
+}
+
+function forgotPassword(event){
+  event.preventDefault();
+  document.getElementById("message").textContent =
+    "سيتم تفعيل استعادة كلمة المرور بعد ربط نظام الحسابات.";
+}
+</script>
+</body>
+</html>

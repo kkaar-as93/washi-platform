@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم وَشْي</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#f5f5f5;font-family:Arial,sans-serif;color:#222}
+main{max-width:850px;margin:auto}
+h1{margin-bottom:8px}
+.card{background:white;padding:20px;border-radius:14px;margin:18px 0;box-shadow:0 2px 10px #0000000a}
+input,button{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
+button{background:#292929;color:white;cursor:pointer;border:0}
+button.danger{background:#a52d38}
+button.secondary{background:#666}
+.product{border:1px solid #eee;padding:14px;border-radius:10px;margin:12px 0}
+.product img{width:100px;height:100px;object-fit:cover;border-radius:8px}
+.actions{display:flex;gap:8px}
+.actions button{flex:1}
+#message{padding:10px;color:#9b2635}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>وَشْي | لوحة التحكم</h1>
+<p>إدارة منتجات متجرك</p>
+
+<section class="card" id="login">
+<h3>دخول الإدارة</h3>
+<input id="token" type="password" placeholder="مفتاح الأمان">
+<button onclick="login()">دخول</button>
+<div id="loginMessage"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+  <div class="card">
+  <h3>إدارة عرض المتجر</h3>
+
+  <input id="offerLabel" placeholder="العبارة الصغيرة">
+  <input id="offerTitle" placeholder="عنوان العرض">
+  <input id="offerDescription" placeholder="وصف العرض">
+
+  <label>
+    <input id="offerActive" type="checkbox" checked>
+    إظهار العرض في المتجر
+  </label>
+
+  <button onclick="saveOffer()">حفظ العرض</button>
+  <div id="offerMessage"></div>
+</div>
+
+<div class="card">
+  <h3>بيانات المتجر</h3>
+
+  <input id="storeName" placeholder="اسم المتجر">
+  <input id="storeWhatsapp" placeholder="رقم الواتساب">
+
+  <button onclick="saveStore()">حفظ بيانات المتجر</button>
+  <div id="storeMessage"></div>
+</div>
+
+<div class="card">
+<h3>إضافة منتج</h3>
+<input id="name" placeholder="اسم المنتج">
+<input id="price" type="number" placeholder="السعر">
+<input id="description" placeholder="وصف المنتج">
+<input id="category" placeholder="التصنيف">
+<input id="image" type="file" accept="image/*">
+<button onclick="addProduct()">إضافة المنتج</button>
+<div id="message"></div>
+</div>
+
+<div class="card">
+<h3>منتجات المتجر</h3>
+<div id="products">جاري تحميل المنتجات...</div>
+</div>
+</section>
+</main>
+
+<script>
+const API = "https://washi-api.kkaaras93.workers.dev";
+const STORE = "demo";
+let adminToken = "";
+
+async function login(){
+  const token = document.getElementById("token").value.trim();
+  const msg = document.getElementById("loginMessage");
+  if(!token){msg.textContent="أدخل مفتاح الأمان";return;}
+
+  msg.textContent="جاري التحقق...";
+  try{
+    const res = await fetch(API + "/api/admin/products", {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer " + token
+      },
+      body:JSON.stringify({})
+    });
+
+    if(res.status === 400){
+      adminToken = token;
+      document.getElementById("login").classList.add("hidden");
+      document.getElementById("dashboard").classList.remove("hidden");
+      loadProducts();
+    }else if(res.status === 401){
+      msg.textContent="مفتاح الأمان غير صحيح";
+    }else{
+      msg.textContent="تعذر الدخول. رمز الاستجابة: " + res.status;
+    }
+  }catch(e){
+    msg.textContent="تعذر الاتصال بالخادم";
+  }
+}
+
+async function loadStore() {
+  const message = document.getElementById("storeMessage");
+
+  try {
+    const response = await fetch(
+      `${API}/api/admin/store?store=${STORE}`,
+      {
+        headers: {
+          Authorization: `Bearer ${adminToken}`
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error || "فشل تحميل بيانات المتجر");
+
+    document.getElementById("storeName").value = data.name || "";
+    document.getElementById("storeWhatsapp").value = data.whatsapp || "";
+
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+
+async function saveStore() {
+  const message = document.getElementById("storeMessage");
+
+  try {
+    const response = await fetch(`${API}/api/admin/store`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${adminToken}`
+      },
+      body: JSON.stringify({
+        store: STORE,
+        name: document.getElementById("storeName").value,
+        whatsapp: document.getElementById("storeWhatsapp").value
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error || "فشل حفظ بيانات المتجر");
+
+    message.textContent = "تم حفظ بيانات المتجر بنجاح";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+async function loadOffer() {
+  const message = document.getElementById("offerMessage");
+
+  try {
+    const response = await fetch(
+      `${API}/api/admin/offer?store=${STORE}`,
+      {
+        headers: {
+          Authorization: `Bearer ${adminToken}`
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error || "فشل تحميل العرض");
+
+    document.getElementById("offerLabel").value = data?.label || "";
+    document.getElementById("offerTitle").value = data?.title || "";
+    document.getElementById("offerDescription").value = data?.description || "";
+    document.getElementById("offerActive").checked = data?.is_active == 1;
+
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+
+async function saveOffer() {
+  const message = document.getElementById("offerMessage");
+
+  const offer = {
+    store: STORE,
+    label: document.getElementById("offerLabel").value,
+    title: document.getElementById("offerTitle").value,
+    description: document.getElementById("offerDescription").value,
+    is_active: document.getElementById("offerActive").checked ? 1 : 0
+  };
+
+  try {
+    const response = await fetch(`${API}/api/admin/offer`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${adminToken}`
+      },
+      body: JSON.stringify(offer)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error || "فشل حفظ العرض");
+
+    message.textContent = "تم حفظ العرض بنجاح";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+async function loadProducts(){
+  const box = document.getElementById("products");
+  box.textContent = "جاري التحميل...";
+
+  try{
+    const res = await fetch(API + "/api/admin/products?store=" + STORE, {
+  headers: {
+    "Authorization": "Bearer " + adminToken
+  }
+});
+const data = await res.json();
+
+    if(!res.ok) throw new Error(data.error || "حدث خطأ");
+    box.innerHTML = "";
+
+    if(!data.products.length){
+      box.textContent = "لا توجد منتجات حتى الآن";
+      return;
+    }
+
+    data.products.forEach(p=>{
+      const item = document.createElement("div");
+      item.className = "product";
+
+      const title = document.createElement("h3");
+      title.textContent = p.name;
+
+      const price = document.createElement("p");
+      price.textContent = "السعر: " + p.price + " ريال";
+
+      const desc = document.createElement("p");
+      desc.textContent = p.description || "";
+
+      const category = document.createElement("p");
+      category.textContent = "التصنيف: " + (p.category || "عام");
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      const availability = document.createElement("button");
+availability.textContent = Number(p.is_available) === 1
+  ? "إيقاف المنتج"
+  : "إعادة التوفر";
+
+availability.onclick = async () => {
+  try {
+    availability.disabled = true;
+    availability.textContent = "جاري التحديث...";
+
+    const res = await fetch(API + "/api/admin/products/" + p.id, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + adminToken
+      },
+      body: JSON.stringify({
+        store: STORE,
+        name: p.name,
+        description: p.description,
+        price: Number(p.price),
+        image_url: p.image_url,
+        category: p.category,
+        is_available: Number(p.is_available) === 1 ? 0 : 1
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "تعذر تحديث الحالة");
+
+    await loadProducts();
+    loadOffer();
+    loadStore();
+  } catch (e) {
+    alert(e.message);
+    availability.disabled = false;
+    availability.textContent = Number(p.is_available) === 1
+      ? "إيقاف المنتج"
+      : "إعادة التوفر";
+  }
+};
+
+      const edit = document.createElement("button");
+      edit.textContent = "تعديل";
+
+      const del = document.createElement("button");
+      del.textContent = "حذف";
+      del.className = "danger";
+      del.onclick = ()=>deleteProduct(p.id, item, del);
+      const form = document.createElement("div");
+      form.style.display = "none";
+      form.style.marginTop = "15px";
+
+      function makeInput(labelText, value, type = "text"){
+        const label = document.createElement("label");
+        label.textContent = labelText;
+
+        const input = document.createElement("input");
+        input.type = type;
+        input.value = value ?? "";
+        input.style.display = "block";
+        input.style.width = "100%";
+        input.style.marginBottom = "10px";
+
+        label.appendChild(input);
+        form.appendChild(label);
+
+        return input;
+      }
+
+      const nameInput = makeInput("اسم المنتج", p.name);
+      const priceInput = makeInput("السعر", p.price, "number");
+      const descInput = makeInput("الوصف", p.description);
+      const categoryInput = makeInput("التصنيف", p.category);
+      
+      const save = document.createElement("button");
+      save.textContent = "حفظ التعديلات";
+      const imageInput = document.createElement("input");
+imageInput.type = "file";
+imageInput.accept = "image/*";
+imageInput.style.display = "block";
+imageInput.style.marginBottom = "10px";
+
+const imageLabel = document.createElement("label");
+imageLabel.textContent = "تغيير صورة المنتج";
+imageLabel.appendChild(imageInput);
+form.appendChild(imageLabel);
+      const cancel = document.createElement("button");
+      cancel.textContent = "إلغاء";
+      cancel.style.marginRight = "8px";
+
+save.onclick = async ()=>{
+  if(!nameInput.value.trim() || priceInput.value === ""){
+    alert("أدخل اسم المنتج والسعر");
+    return;
+  }
+
+  try{
+    save.disabled = true;
+    save.textContent = "جاري الحفظ...";
+
+    // الاحتفاظ بالصورة القديمة إذا لم تختر صورة جديدة
+      let imageUrl = p.image_url || "";
+let imageFile = imageInput.files[0];
+
+if(imageFile){
+if(imageFile.size > 5 * 1024 * 1024){
+  throw new Error("حجم الصورة يجب ألا يتجاوز 5 ميجابايت");
+}
+  imageFile = await cropProductImage(imageFile);
+
+  if(!imageFile){
+    save.disabled = false;
+    save.textContent = "حفظ التعديلات";
+    return;
+  }
+
+  if(!imageFile.type.startsWith("image/")){
+    throw new Error("اختر ملف صورة صحيح");
+  }
+
+  if(imageFile.size > 5 * 1024 * 1024){
+    throw new Error("حجم الصورة يجب ألا يتجاوز 5 ميجابايت");
+  }
+
+      save.textContent = "جاري تجهيز رفع الصورة...";
+
+      const authRes = await fetch(API + "/api/admin/imagekit-auth", {
+        headers: {
+          "Authorization": "Bearer " + adminToken
+        }
+      });
+
+      const auth = await authRes.json();
+      if(!authRes.ok) throw new Error(auth.error || "فشل تجهيز رفع الصورة");
+
+      const formData = new FormData();
+      formData.append("file", imageFile);
+      formData.append("fileName", imageFile.name);
+      formData.append("publicKey", auth.publicKey);
+      formData.append("token", auth.token);
+      formData.append("expire", auth.expire);
+      formData.append("signature", auth.signature);
+
+      save.textContent = "جاري رفع الصورة...";
+
+      const uploadRes = await fetch(
+        "https://upload.imagekit.io/api/v1/files/upload",
+        {
+          method: "POST",
+          body: formData
+        }
+      );
+
+      const uploaded = await uploadRes.json();
+      if(!uploadRes.ok){
+        throw new Error(uploaded.message || "فشل رفع الصورة");
+      }
+
+      imageUrl = uploaded.url;
+    }
+
+    save.textContent = "جاري حفظ التعديلات...";
+
+    const updateRes = await fetch(API + "/api/admin/products/" + p.id,{
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + adminToken
+      },
+      body: JSON.stringify({
+        store: STORE,
+        name: nameInput.value.trim(),
+        price: Number(priceInput.value),
+        description: descInput.value,
+        category: categoryInput.value,
+        image_url: imageUrl,
+        is_available: Number(p.is_available)
+      })
+    });
+
+    const result = await updateRes.json();
+    if(!updateRes.ok) throw new Error(result.error || "تعذر التعديل");
+
+    await loadProducts();
+
+  }
+  catch(e){
+    alert(e.message);
+    save.disabled = false;
+    save.textContent = "حفظ التعديلات";
+  }
+};
+
+      cancel.onclick = ()=>{
+        form.style.display = "none";
+        edit.style.display = "inline-block";
+      };
+
+      edit.onclick = ()=>{
+        form.style.display = "block";
+        edit.style.display = "none";
+      };
+
+      form.append(save, cancel);
+      actions.append(edit, availability, del);
+      item.append(title, price, desc, category, actions, form);
+
+      if(p.image_url){
+        const img = document.createElement("img");
+        img.src = p.image_url;
+        img.alt = p.name;
+        item.insertBefore(img, title);
+      }
+
+      box.appendChild(item);
+    });
+
+  }catch(e){
+    box.textContent = "خطأ: " + e.message;
+  }
+}
+async function addProduct(){
+  const name = document.getElementById("name").value.trim();
+  const price = document.getElementById("price").value;
+  const message = document.getElementById("message");
+  let imageFile = document.getElementById("image").files[0];
+  
+  if(!name || price === ""){
+    message.textContent = "أدخل اسم المنتج والسعر";
+    return;
+  }
+
+  try {
+    let imageUrl = "";
+
+if(imageFile){
+if(imageFile.size > 5 * 1024 * 1024){
+  throw new Error("حجم الصورة يجب ألا يتجاوز 5 ميجابايت");
+}
+  imageFile = await cropProductImage(imageFile);
+        if(!imageFile){
+  message.textContent = "تم إلغاء تجهيز الصورة";
+  return;
+}
+        if(!imageFile.type.startsWith("image/")){
+        throw new Error("اختر ملف صورة صحيح");
+      }
+
+      if(imageFile.size > 5 * 1024 * 1024){
+        throw new Error("حجم الصورة يجب ألا يتجاوز 5 ميجابايت");
+      }
+
+      message.textContent = "جاري تجهيز رفع الصورة...";
+
+      const authRes = await fetch(API + "/api/admin/imagekit-auth", {
+        headers: {
+          "Authorization": "Bearer " + adminToken
+        }
+      });
+
+      const auth = await authRes.json();
+      if(!authRes.ok) throw new Error(auth.error || "فشل تجهيز رفع الصورة");
+
+      const formData = new FormData();
+      formData.append("file", imageFile);
+      formData.append("fileName", imageFile.name);
+      formData.append("publicKey", auth.publicKey);
+      formData.append("token", auth.token);
+      formData.append("expire", auth.expire);
+      formData.append("signature", auth.signature);
+
+      message.textContent = "جاري رفع الصورة...";
+
+      const uploadRes = await fetch(
+        "https://upload.imagekit.io/api/v1/files/upload",
+        {
+          method: "POST",
+          body: formData
+        }
+      );
+
+      const uploaded = await uploadRes.json();
+      if(!uploadRes.ok) {
+        throw new Error(uploaded.message || "فشل رفع الصورة");
+      }
+
+      imageUrl = uploaded.url;
+    }
+
+    message.textContent = "جاري حفظ المنتج...";
+
+    const res = await fetch(API + "/api/admin/products", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + adminToken
+      },
+      body: JSON.stringify({
+        store: STORE,
+        name,
+        price: Number(price),
+        description: document.getElementById("description").value,
+        category: document.getElementById("category").value,
+        image_url: imageUrl
+      })
+    });
+
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || "تعذرت الإضافة");
+
+    message.textContent = "تمت إضافة المنتج";
+
+    ["name","price","description","category","image"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+
+    loadProducts();
+
+  } catch(e) {
+    message.textContent = e.message;
+  }
+}
+async function editProduct(p){
+  const name=prompt("اسم المنتج:",p.name);
+  if(name===null)return;
+
+  const price=prompt("السعر:",p.price);
+  if(price===null)return;
+
+  const description=prompt("الوصف:",p.description || "");
+  if(description===null)return;
+
+  const category=prompt("التصنيف:",p.category || "");
+  if(category===null)return;
+
+  const image_url=prompt("رابط الصورة:",p.image_url || "");
+  if(image_url===null)return;
+
+  try{
+    const res=await fetch(API+"/api/admin/products/"+p.id,{
+      method:"PUT",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer "+adminToken
+      },
+      body:JSON.stringify({
+        store:STORE,name,price:Number(price),
+        description,category,image_url
+      })
+    });
+
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.error || "تعذر التعديل");
+    loadProducts();
+  }catch(e){
+    alert(e.message);
+  }
+}
+
+async function deleteProduct(id, item, del){
+  const confirmBox = document.createElement("div");
+  confirmBox.style.marginTop = "12px";
+  confirmBox.style.padding = "12px";
+  confirmBox.style.border = "1px solid #ddd";
+  confirmBox.style.borderRadius = "10px";
+
+  const message = document.createElement("p");
+  message.textContent = "هل أنت متأكد من حذف هذا المنتج؟";
+
+  const confirmBtn = document.createElement("button");
+  confirmBtn.textContent = "تأكيد الحذف";
+  confirmBtn.className = "danger";
+
+  const cancelBtn = document.createElement("button");
+  cancelBtn.textContent = "إلغاء";
+  cancelBtn.style.marginRight = "8px";
+
+  confirmBox.append(message, confirmBtn, cancelBtn);
+  item.appendChild(confirmBox);
+
+  del.style.display = "none";
+
+  cancelBtn.onclick = ()=>{
+    confirmBox.remove();
+    del.style.display = "inline-block";
+  };
+
+  confirmBtn.onclick = async ()=>{
+    try{
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "جاري الحذف...";
+
+      const res = await fetch(API + "/api/admin/products/" + id,{
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + adminToken
+        },
+        body: JSON.stringify({store: STORE})
+      });
+
+      const data = await res.json();
+      if(!res.ok) throw new Error(data.error || "تعذر الحذف");
+
+      await loadProducts();
+    }catch(e){
+      message.textContent = "تعذر الحذف: " + e.message;
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = "إعادة المحاولة";
+    }
+  };
+}
+function cropProductImage(file){
+  return new Promise((resolve, reject)=>{
+    const modal = document.getElementById("cropModal");
+    const canvas = document.getElementById("cropCanvas");
+    const ctx = canvas.getContext("2d");
+    const zoom = document.getElementById("cropZoom");
+    const img = new Image();
+
+    let scale = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    let startX = 0;
+    let startY = 0;
+    let dragging = false;
+
+    img.onload = ()=>{
+      modal.style.display = "flex";
+      zoom.value = 1;
+
+      const base = Math.max(600/img.width, 600/img.height);
+
+      function draw(){
+        scale = base * Number(zoom.value);
+
+        const w = img.width * scale;
+        const h = img.height * scale;
+
+        offsetX = Math.min(0, Math.max(600-w, offsetX));
+        offsetY = Math.min(0, Math.max(600-h, offsetY));
+
+        ctx.clearRect(0,0,600,600);
+        ctx.drawImage(img, offsetX, offsetY, w, h);
+      }
+
+      offsetX = (600-img.width*base)/2;
+      offsetY = (600-img.height*base)/2;
+      draw();
+
+      zoom.oninput = draw;
+
+canvas.onpointerdown = e=>{
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = 600 / rect.width;
+  const scaleY = 600 / rect.height;
+
+  dragging = true;
+  startX = e.clientX * scaleX - offsetX;
+  startY = e.clientY * scaleY - offsetY;
+
+  canvas.setPointerCapture(e.pointerId);
+};
+
+canvas.onpointermove = e=>{
+  if(!dragging) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = 600 / rect.width;
+  const scaleY = 600 / rect.height;
+
+  offsetX = e.clientX * scaleX - startX;
+  offsetY = e.clientY * scaleY - startY;
+
+  draw();
+};
+
+      canvas.onpointerup = ()=>dragging=false;
+      canvas.onpointercancel = ()=>dragging=false;
+
+      document.getElementById("cropCancel").onclick = ()=>{
+        modal.style.display = "none";
+        resolve(null);
+      };
+
+      document.getElementById("cropApply").onclick = ()=>{
+        canvas.toBlob(blob=>{
+          if(!blob){
+            reject(new Error("تعذر تجهيز الصورة"));
+            return;
+          }
+
+          modal.style.display = "none";
+          resolve(new File([blob], "product-image.jpg", {
+            type:"image/jpeg"
+          }));
+        },"image/jpeg",0.9);
+      };
+    };
+
+    img.onerror = ()=>reject(new Error("تعذر قراءة الصورة"));
+    img.src = URL.createObjectURL(file);
+  });
+}
+</script>
+<style>
+#cropModal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#000b;
+  z-index:9999;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+#cropBox{
+  background:white;
+  padding:18px;
+  border-radius:14px;
+  width:100%;
+  max-width:400px;
+  text-align:center;
+}
+#cropCanvas{
+  width:100%;
+  max-width:320px;
+  aspect-ratio:1/1;
+  background:#eee;
+  touch-action:none;
+  display:block;
+  margin:15px auto;
+  cursor:grab;
+}
+</style>
+
+<div id="cropModal">
+  <div id="cropBox">
+    <h3>تجهيز صورة المنتج</h3>
+    <p>اسحب الصورة وكبّرها أو صغّرها حتى تناسب الإطار</p>
+    <canvas id="cropCanvas" width="600" height="600"></canvas>
+    <label>التكبير والتصغير</label>
+    <input id="cropZoom" type="range" min="1" max="3" step="0.01" value="1">
+    <div style="display:flex;gap:10px;margin-top:15px">
+      <button id="cropCancel" type="button">إلغاء</button>
+      <button id="cropApply" type="button">اعتماد الصورة</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -35,6 +35,32 @@ button.secondary{background:#666}
 </section>
 
 <section id="dashboard" class="hidden">
+  <div class="card">
+  <h3>إدارة عرض المتجر</h3>
+
+  <input id="offerLabel" placeholder="العبارة الصغيرة">
+  <input id="offerTitle" placeholder="عنوان العرض">
+  <input id="offerDescription" placeholder="وصف العرض">
+
+  <label>
+    <input id="offerActive" type="checkbox" checked>
+    إظهار العرض في المتجر
+  </label>
+
+  <button onclick="saveOffer()">حفظ العرض</button>
+  <div id="offerMessage"></div>
+</div>
+
+<div class="card">
+  <h3>بيانات المتجر</h3>
+
+  <input id="storeName" placeholder="اسم المتجر">
+  <input id="storeWhatsapp" placeholder="رقم الواتساب">
+
+  <button onclick="saveStore()">حفظ بيانات المتجر</button>
+  <div id="storeMessage"></div>
+</div>
+
 <div class="card">
 <h3>إضافة منتج</h3>
 <input id="name" placeholder="اسم المنتج">
@@ -89,6 +115,114 @@ async function login(){
   }
 }
 
+async function loadStore() {
+  const message = document.getElementById("storeMessage");
+
+  try {
+    const response = await fetch(
+      `${API}/api/admin/store?store=${STORE}`,
+      {
+        headers: {
+          Authorization: `Bearer ${adminToken}`
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error || "فشل تحميل بيانات المتجر");
+
+    document.getElementById("storeName").value = data.name || "";
+    document.getElementById("storeWhatsapp").value = data.whatsapp || "";
+
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+
+async function saveStore() {
+  const message = document.getElementById("storeMessage");
+
+  try {
+    const response = await fetch(`${API}/api/admin/store`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${adminToken}`
+      },
+      body: JSON.stringify({
+        store: STORE,
+        name: document.getElementById("storeName").value,
+        whatsapp: document.getElementById("storeWhatsapp").value
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error || "فشل حفظ بيانات المتجر");
+
+    message.textContent = "تم حفظ بيانات المتجر بنجاح";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+async function loadOffer() {
+  const message = document.getElementById("offerMessage");
+
+  try {
+    const response = await fetch(
+      `${API}/api/admin/offer?store=${STORE}`,
+      {
+        headers: {
+          Authorization: `Bearer ${adminToken}`
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error || "فشل تحميل العرض");
+
+    document.getElementById("offerLabel").value = data?.label || "";
+    document.getElementById("offerTitle").value = data?.title || "";
+    document.getElementById("offerDescription").value = data?.description || "";
+    document.getElementById("offerActive").checked = data?.is_active == 1;
+
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+
+async function saveOffer() {
+  const message = document.getElementById("offerMessage");
+
+  const offer = {
+    store: STORE,
+    label: document.getElementById("offerLabel").value,
+    title: document.getElementById("offerTitle").value,
+    description: document.getElementById("offerDescription").value,
+    is_active: document.getElementById("offerActive").checked ? 1 : 0
+  };
+
+  try {
+    const response = await fetch(`${API}/api/admin/offer`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${adminToken}`
+      },
+      body: JSON.stringify(offer)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error || "فشل حفظ العرض");
+
+    message.textContent = "تم حفظ العرض بنجاح";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
 async function loadProducts(){
   const box = document.getElementById("products");
   box.textContent = "جاري التحميل...";
@@ -158,6 +292,8 @@ availability.onclick = async () => {
     if (!res.ok) throw new Error(data.error || "تعذر تحديث الحالة");
 
     await loadProducts();
+    loadOffer();
+    loadStore();
   } catch (e) {
     alert(e.message);
     availability.disabled = false;
