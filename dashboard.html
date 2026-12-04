@@ -81,37 +81,43 @@ button.secondary{background:#666}
 
 <script>
 const API = "https://washi-api.kkaaras93.workers.dev";
-const STORE = "demo";
-let adminToken = "";
+let adminToken = sessionStorage.getItem("washi_token") || "";
 
-async function login(){
-  const token = document.getElementById("token").value.trim();
+async function login() {
   const msg = document.getElementById("loginMessage");
-  if(!token){msg.textContent="أدخل مفتاح الأمان";return;}
 
-  msg.textContent="جاري التحقق...";
-  try{
-    const res = await fetch(API + "/api/admin/products", {
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "Authorization":"Bearer " + token
-      },
-      body:JSON.stringify({})
+  if (!adminToken) {
+    location.href = "auth.html";
+    return;
+  }
+
+  msg.textContent = "جاري التحقق من الحساب...";
+
+  try {
+    const res = await fetch(API + "/api/admin/store", {
+      headers: {
+        "Authorization": "Bearer " + adminToken
+      }
     });
 
-    if(res.status === 400){
-      adminToken = token;
-      document.getElementById("login").classList.add("hidden");
-      document.getElementById("dashboard").classList.remove("hidden");
-      loadProducts();
-    }else if(res.status === 401){
-      msg.textContent="مفتاح الأمان غير صحيح";
-    }else{
-      msg.textContent="تعذر الدخول. رمز الاستجابة: " + res.status;
+    const data = await res.json();
+
+    if (!res.ok) {
+      sessionStorage.removeItem("washi_token");
+      sessionStorage.removeItem("washi_account");
+      location.href = "auth.html";
+      return;
     }
-  }catch(e){
-    msg.textContent="تعذر الاتصال بالخادم";
+
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    await loadStore();
+    await loadOffer();
+    await loadProducts();
+
+  } catch (e) {
+    msg.textContent = "تعذر الاتصال بالخادم";
   }
 }
 
@@ -119,14 +125,11 @@ async function loadStore() {
   const message = document.getElementById("storeMessage");
 
   try {
-    const response = await fetch(
-      `${API}/api/admin/store?store=${STORE}`,
-      {
-        headers: {
-          Authorization: `Bearer ${adminToken}`
-        }
+    const response = await fetch(`${API}/api/admin/store`, {
+      headers: {
+        Authorization: `Bearer ${adminToken}`
       }
-    );
+    });
 
     const data = await response.json();
 
@@ -151,7 +154,6 @@ async function saveStore() {
         Authorization: `Bearer ${adminToken}`
       },
       body: JSON.stringify({
-        store: STORE,
         name: document.getElementById("storeName").value,
         whatsapp: document.getElementById("storeWhatsapp").value
       })
@@ -170,23 +172,24 @@ async function loadOffer() {
   const message = document.getElementById("offerMessage");
 
   try {
-    const response = await fetch(
-      `${API}/api/admin/offer?store=${STORE}`,
-      {
-        headers: {
-          Authorization: `Bearer ${adminToken}`
-        }
+    const response = await fetch(`${API}/api/admin/offers`, {
+      headers: {
+        Authorization: `Bearer ${adminToken}`
       }
-    );
+    });
 
     const data = await response.json();
 
-    if (!response.ok) throw new Error(data.error || "فشل تحميل العرض");
+    if (!response.ok) {
+      throw new Error(data.error || "فشل تحميل العرض");
+    }
 
-    document.getElementById("offerLabel").value = data?.label || "";
-    document.getElementById("offerTitle").value = data?.title || "";
-    document.getElementById("offerDescription").value = data?.description || "";
-    document.getElementById("offerActive").checked = data?.is_active == 1;
+    const offer = data.offer || {};
+
+    document.getElementById("offerLabel").value = offer.label || "";
+    document.getElementById("offerTitle").value = offer.title || "";
+    document.getElementById("offerDescription").value = offer.description || "";
+    document.getElementById("offerActive").checked = offer.is_active == 1;
 
   } catch (error) {
     message.textContent = error.message;
@@ -197,7 +200,6 @@ async function saveOffer() {
   const message = document.getElementById("offerMessage");
 
   const offer = {
-    store: STORE,
     label: document.getElementById("offerLabel").value,
     title: document.getElementById("offerTitle").value,
     description: document.getElementById("offerDescription").value,
@@ -205,7 +207,7 @@ async function saveOffer() {
   };
 
   try {
-    const response = await fetch(`${API}/api/admin/offer`, {
+    const response = await fetch(`${API}/api/admin/offers`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -228,8 +230,8 @@ async function loadProducts(){
   box.textContent = "جاري التحميل...";
 
   try{
-    const res = await fetch(API + "/api/admin/products?store=" + STORE, {
-  headers: {
+    const res = await fetch(API + "/api/admin/products", {
+    headers: {
     "Authorization": "Bearer " + adminToken
   }
 });
@@ -278,7 +280,6 @@ availability.onclick = async () => {
         "Authorization": "Bearer " + adminToken
       },
       body: JSON.stringify({
-        store: STORE,
         name: p.name,
         description: p.description,
         price: Number(p.price),
@@ -432,7 +433,6 @@ if(imageFile.size > 5 * 1024 * 1024){
         "Authorization": "Bearer " + adminToken
       },
       body: JSON.stringify({
-        store: STORE,
         name: nameInput.value.trim(),
         price: Number(priceInput.value),
         description: descInput.value,
@@ -560,7 +560,6 @@ if(imageFile.size > 5 * 1024 * 1024){
         "Authorization": "Bearer " + adminToken
       },
       body: JSON.stringify({
-        store: STORE,
         name,
         price: Number(price),
         description: document.getElementById("description").value,
@@ -608,7 +607,7 @@ async function editProduct(p){
         "Authorization":"Bearer "+adminToken
       },
       body:JSON.stringify({
-        store:STORE,name,price:Number(price),
+        name,price:Number(price),
         description,category,image_url
       })
     });
@@ -660,7 +659,6 @@ async function deleteProduct(id, item, del){
           "Content-Type": "application/json",
           "Authorization": "Bearer " + adminToken
         },
-        body: JSON.stringify({store: STORE})
       });
 
       const data = await res.json();

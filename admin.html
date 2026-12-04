@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>وَشْي | لوحة الإدارة</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:#20242c;font-family:'IBM Plex Sans Arabic',sans-serif}
+header{background:#171b27;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:700}
+.logo span{color:#c8a66a}
+.header-right{display:flex;align-items:center;gap:20px}
+button,select{font-family:inherit;cursor:pointer}
+.logout{background:#343a49;color:white;border:1px solid #555d6e;padding:9px 15px;border-radius:8px}
+main{max-width:1100px;margin:40px auto;padding:0 20px}
+h1{font-size:27px;margin-bottom:5px}
+.sub{color:#858b98;margin-top:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:28px 0}
+.stat,.panel{background:white;border:1px solid #e9ebef;border-radius:14px;padding:22px}
+.stat small{color:#858b98}
+.stat strong{display:block;font-size:28px;margin-top:8px}
+.panel h2{font-size:19px;margin:0 0 18px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.refresh{background:#202838;color:white;border:0;padding:10px 17px;border-radius:8px}
+.message{padding:13px;border-radius:9px;margin:15px 0;display:none;font-size:14px}
+.error{background:#fff0f0;color:#a33}
+.success{background:#eaf7ef;color:#287a48}
+.account{border:1px solid #eceef2;border-radius:12px;padding:17px;margin-bottom:12px}
+.account-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.account h3{margin:0 0 4px;font-size:17px}
+.email{color:#858b98;font-size:13px;direction:ltr;text-align:right}
+.details{display:flex;gap:10px;flex-wrap:wrap;margin:13px 0;color:#777f8c;font-size:13px}
+.tag{background:#fff4df;color:#936a22;padding:4px 10px;border-radius:20px;font-size:12px}
+.tag.active{background:#e8f6ed;color:#287a48}
+.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.actions select{padding:9px;border:1px solid #ddd;border-radius:8px;background:white}
+.activate{background:#287a48;color:white;border:0;border-radius:8px;padding:9px 15px}
+.reject{background:#fff0f0;color:#b33;border:1px solid #f0d0d0;border-radius:8px;padding:9px 15px}
+.empty{text-align:center;padding:40px 10px;color:#9298a3}
+.loading{text-align:center;padding:30px;color:#858b98}
+@media(max-width:650px){
+.stats{grid-template-columns:1fr}
+.stat{padding:16px}
+.toolbar,.account-top{align-items:stretch;flex-direction:column}
+.header-right{gap:8px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">وَشْي<span>.</span></div>
+  <div class="header-right">
+    <span>لوحة المدير</span>
+    <button class="logout" id="logout">تسجيل الخروج</button>
+  </div>
+</header>
+
+<main>
+  <h1>مرحباً بك في الإدارة</h1>
+  <p class="sub">إدارة التجار والاشتراكات في منصة وَشْي</p>
+
+  <section class="stats">
+    <div class="stat"><small>إجمالي التجار</small><strong id="total">—</strong></div>
+    <div class="stat"><small>بانتظار الموافقة</small><strong id="pending">—</strong></div>
+    <div class="stat"><small>الاشتراكات النشطة</small><strong id="active">—</strong></div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <h2>إدارة التجار</h2>
+      <button class="refresh" id="refresh">تحديث القائمة</button>
+    </div>
+
+    <div id="message" class="message"></div>
+    <div id="accounts" class="loading">جاري تحميل التجار...</div>
+  </section>
+</main>
+
+<script>
+const API_URL = "https://washi-api.kkaaras93.workers.dev";
+const token = sessionStorage.getItem("washi_token");
+let accounts = [];
+
+const accountData = sessionStorage.getItem("washi_account");
+let currentAccount = null;
+
+try {
+  currentAccount = JSON.parse(accountData || "null");
+} catch {
+  currentAccount = null;
+}
+
+if (!token || !currentAccount || currentAccount.role !== "admin") {
+  window.location.href = "auth.html";
+}
+
+const accountsBox = document.getElementById("accounts");
+const messageBox = document.getElementById("message");
+
+function showMessage(text, type = "error") {
+  messageBox.textContent = text;
+  messageBox.className = "message " + type;
+  messageBox.style.display = "block";
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(API_URL + path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token,
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "حدث خطأ في الاتصال");
+  }
+
+  return data;
+}
+
+async function loadAccounts() {
+  accountsBox.innerHTML = '<div class="loading">جاري تحميل التجار...</div>';
+  messageBox.style.display = "none";
+
+  try {
+    const data = await api("/api/admin/accounts");
+    accounts = data.accounts || [];
+    renderAccounts();
+  } catch (error) {
+    accountsBox.innerHTML = "";
+    showMessage(error.message);
+
+    if (error.message.includes("صلاحيات") ||
+        error.message.includes("مصرح")) {
+      setTimeout(logout, 1500);
+    }
+  }
+}
+
+
+function renderAccounts() {
+  const pending = accounts.filter(a => a.status === "pending").length;
+  const active = accounts.filter(a =>
+    a.subscription_status === "active" &&
+    a.status === "active" &&
+    a.ends_at &&
+    new Date(a.ends_at).getTime() > Date.now()
+  ).length;
+
+  document.getElementById("total").textContent = accounts.length;
+  document.getElementById("pending").textContent = pending;
+  document.getElementById("active").textContent = active;
+
+  if (!accounts.length) {
+    accountsBox.innerHTML = '<div class="empty">لا يوجد تجار مسجلون حتى الآن.</div>';
+    return;
+  }
+
+  accountsBox.innerHTML = accounts.map(account => {
+    const statusText = account.status === "pending" ? "بانتظار الموافقة" :
+      account.status === "active" ? "نشط" :
+      account.status === "rejected" ? "مرفوض" : account.status;
+
+    const subscriptionText = account.subscription_status === "active"
+      ? "اشتراك نشط"
+      : "لا يوجد اشتراك نشط";
+
+    const canActivate = account.status === "pending" ||
+      account.status === "rejected";
+
+    return `
+      <article class="account">
+        <div class="account-top">
+          <div>
+            <h3>${escapeHTML(account.name)}</h3>
+            <div class="email">${escapeHTML(account.email)}</div>
+          </div>
+          <span class="tag ${account.status === "active" ? "active" : ""}">
+            ${escapeHTML(statusText)}
+          </span>
+        </div>
+
+        <div class="details">
+          <span>رقم الحساب: ${account.id}</span>
+          <span>${escapeHTML(subscriptionText)}</span>
+          <span>تاريخ التسجيل: ${escapeHTML(account.created_at || "غير معروف")}</span>
+        </div>
+
+        ${canActivate ? `
+          <div class="actions">
+            <select id="months-${account.id}">
+              <option value="1">شهر واحد</option>
+              <option value="3">3 أشهر</option>
+              <option value="6">6 أشهر</option>
+              <option value="12" selected>سنة واحدة</option>
+              <option value="24">سنتان</option>
+              <option value="36">3 سنوات</option>
+            </select>
+            <button class="activate" onclick="activateAccount(${account.id})">
+              قبول وتفعيل
+            </button>
+            <button class="reject" onclick="rejectAccount(${account.id})">
+              رفض الطلب
+            </button>
+          </div>
+        ` : ""}
+
+        ${account.status === "active" ? `
+          <div class="actions">
+            <button class="activate" onclick="resetPassword(${account.id})">
+              تغيير كلمة المرور
+            </button>
+          </div>
+        ` : ""}
+      </article>
+    `;
+  }).join("");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function activateAccount(id) {
+  const select = document.getElementById("months-" + id);
+  const months = Number(select.value);
+
+  if (!confirm("هل تريد تفعيل هذا التاجر لمدة " + months + " شهر؟")) {
+    return;
+  }
+
+  try {
+    await api("/api/admin/activate", {
+      method: "POST",
+      body: JSON.stringify({
+        account_id: id,
+        months
+      })
+    });
+
+    showMessage("تم تفعيل حساب التاجر واشتراكه.", "success");
+    await loadAccounts();
+  } catch (error) {
+    showMessage(error.message);
+  }
+}
+
+async function rejectAccount(id) {
+  if (!confirm("هل أنت متأكد من رفض طلب هذا التاجر؟")) {
+    return;
+  }
+
+  try {
+    await api("/api/admin/reject", {
+      method: "POST",
+      body: JSON.stringify({
+        account_id: id
+      })
+    });
+
+    showMessage("تم رفض طلب التاجر.", "success");
+    await loadAccounts();
+  } catch (error) {
+    showMessage(error.message);
+  }
+}
+
+async function resetPassword(id) {
+  const newPassword = prompt("أدخل كلمة المرور الجديدة (8 أحرف على الأقل):");
+
+  if (newPassword === null) return;
+
+  if (newPassword.length < 8) {
+    showMessage("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");
+    return;
+  }
+
+  if (!confirm("هل تريد تغيير كلمة مرور هذا التاجر؟")) return;
+
+  try {
+    await api("/api/admin/reset-password", {
+      method: "POST",
+      body: JSON.stringify({
+        account_id: id,
+        new_password: newPassword
+      })
+    });
+
+    showMessage("تم تغيير كلمة المرور بنجاح.", "success");
+  } catch (error) {
+    showMessage(error.message);
+  }
+}
+
+
+function logout() {
+  sessionStorage.removeItem("washi_token");
+  sessionStorage.removeItem("washi_account");
+  window.location.href = "auth.html";
+}
+
+document.getElementById("refresh").addEventListener("click", loadAccounts);
+document.getElementById("logout").addEventListener("click", logout);
+
+loadAccounts();
+</script>
+</body>
+</html>
