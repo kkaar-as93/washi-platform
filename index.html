@@ -255,10 +255,13 @@ header{
 </aside>
 
 <script>
+const API = "https://washi-api.kkaaras93.workers.dev";
+
 const STORE = {
-  name: "متجر التجربة",
-  subtitle: "اختيارات تستحق الاقتناء",
-  whatsapp: "966500000000",
+  name: "",
+  slug: new URLSearchParams(window.location.search).get("store")?.trim() || "",
+  subtitle: "",
+  whatsapp: "",
   currency: "ريال"
 };
 </script>
@@ -266,8 +269,18 @@ const STORE = {
 let productsData = [];
 async function loadProducts() {
   try {
+    if (!STORE.slug) {
+      document.getElementById("storeName").textContent = "لم يتم تحديد المتجر";
+      document.getElementById("storeSubtitle").textContent =
+        "افتح رابط المتجر الذي يحتوي على معرّف المتجر";
+      document.getElementById("products").innerHTML =
+        "<p>رابط المتجر غير مكتمل. أضف معرّف المتجر إلى الرابط.</p>";
+      document.getElementById("offers").style.display = "none";
+      return;
+    }
+
     const response = await fetch(
-      "https://washi-api.kkaaras93.workers.dev/api/products?store=demo"
+      `${API}/api/products?store=${encodeURIComponent(STORE.slug)}`
     );
 
     if (!response.ok) {
@@ -278,6 +291,11 @@ async function loadProducts() {
 
     STORE.name = data.store.name;
     STORE.whatsapp = data.store.whatsapp;
+    STORE.subtitle = data.store.subtitle || "تصفح منتجاتنا واطلب عبر واتساب";
+
+    document.getElementById("storeName").textContent = STORE.name;
+    document.getElementById("storeSubtitle").textContent = STORE.subtitle;
+
     const offerSection = document.getElementById("offers");
 
 if (data.offer) {
@@ -343,6 +361,18 @@ function addToCart(id){
   const found=cart.find(i=>i.id===id);
   if(found)found.qty++;
   else cart.push({id,qty:1});
+
+  // تسجيل ضغطة إضافة المنتج إلى السلة
+  fetch(`${API}/api/events`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      store: STORE.slug,
+      event_type: "cart_add",
+      product_id: id
+    })
+  }).catch(error => console.warn("تعذر تسجيل إضافة السلة:", error));
+
   renderCart();
 }
 
@@ -429,11 +459,7 @@ ${lines.join("\n\n")}
   );
 }
 
-document.getElementById("storeName").textContent=STORE.name;
-document.getElementById("storeSubtitle").textContent=STORE.subtitle;
-
 loadProducts();
-renderCart();
 renderCart();
 </script>
 </body>
