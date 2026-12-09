@@ -425,7 +425,7 @@ function closeCart(){
   document.getElementById("overlay").classList.remove("show");
 }
 
-function checkout(){
+async function checkout(){
   if(!cart.length){
     alert("السلة فارغة، أضف منتجًا أولاً");
     return;
@@ -453,10 +453,29 @@ ${lines.join("\n\n")}
 
 نأمل تأكيد الطلب، وشكرًا لكم.`;
 
-  window.open(
-    `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(message)}`,
-    "_blank"
-  );
+  const whatsappUrl =
+    `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(message)}`;
+
+  const whatsappTab = window.open("about:blank", "_blank");
+
+  try {
+    await fetch(`${API}/api/events`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        store: STORE.slug,
+        event_type: "whatsapp_click"
+      })
+    });
+  } catch (error) {
+    console.warn("تعذر تسجيل نقرة واتساب:", error);
+  }
+
+  if (whatsappTab) {
+    whatsappTab.location.href = whatsappUrl;
+  } else {
+    window.location.href = whatsappUrl;
+  }
 }
 
 loadProducts();
