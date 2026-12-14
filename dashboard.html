@@ -1,85 +1,700 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة تحكم وَشْي</title>
+<title>وَشْي | إدارة المتجر</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#f5f5f5;font-family:Arial,sans-serif;color:#222}
-main{max-width:850px;margin:auto}
-h1{margin-bottom:8px}
-.card{background:white;padding:20px;border-radius:14px;margin:18px 0;box-shadow:0 2px 10px #0000000a}
-input,button{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
-button{background:#292929;color:white;cursor:pointer;border:0}
-button.danger{background:#a52d38}
-button.secondary{background:#666}
-.product{border:1px solid #eee;padding:14px;border-radius:10px;margin:12px 0}
-.product img{width:100px;height:100px;object-fit:cover;border-radius:8px}
-.actions{display:flex;gap:8px}
-.actions button{flex:1}
-#message{padding:10px;color:#9b2635}
-.hidden{display:none}
+:root{
+  --bg:#f5f6fa;
+  --white:#fff;
+  --dark:#171a2b;
+  --dark2:#22263a;
+  --purple:#7564dc;
+  --purple-light:#efedff;
+  --text:#202236;
+  --muted:#85899d;
+  --border:#ececf2;
+  --green:#1eaa79;
+}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'IBM Plex Sans Arabic',Arial,sans-serif;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+#login{
+  max-width:430px;
+  margin:100px auto;
+  padding:35px;
+  background:white;
+  border-radius:20px;
+  text-align:center;
+  box-shadow:0 10px 40px #2022360c;
+}
+#login h3{font-size:21px}
+#loginMessage{color:var(--muted)}
+
+.app{
+  min-height:100vh;
+  display:flex;
+}
+.sidebar{
+  width:255px;
+  background:var(--dark);
+  color:white;
+  min-height:100vh;
+  padding:26px 17px;
+  position:fixed;
+  right:0;
+  top:0;
+  bottom:0;
+  z-index:10;
+  display:flex;
+  flex-direction:column;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:5px 12px 30px;
+  border-bottom:1px solid #ffffff12;
+}
+.brand-logo{
+  width:43px;
+  height:43px;
+  border-radius:13px;
+  background:var(--purple);
+  display:grid;
+  place-items:center;
+  font-size:23px;
+  font-weight:700;
+}
+.brand h2{margin:0;font-size:23px}
+.brand small{color:#a7a8ba;font-size:11px}
+.nav-title{
+  color:#85899f;
+  font-size:11px;
+  padding:25px 13px 10px;
+}
+.nav-btn{
+  width:100%;
+  border:0;
+  background:transparent;
+  color:#b6b8c9;
+  padding:13px 14px;
+  border-radius:11px;
+  text-align:right;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  margin:3px 0;
+  transition:.2s;
+  font-size:14px;
+}
+.nav-btn:hover,.nav-btn.active{
+  background:#ffffff12;
+  color:white;
+}
+.nav-btn.active{
+  background:#7564dc30;
+  color:#c5bbff;
+  border-right:3px solid #9384ff;
+}
+.nav-icon{font-size:19px;width:23px;text-align:center}
+.sidebar-bottom{
+  margin-top:auto;
+  border-top:1px solid #ffffff12;
+  padding-top:17px;
+}
+.account{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px;
+}
+.avatar{
+  width:38px;height:38px;
+  border-radius:12px;
+  background:#7564dc;
+  display:grid;place-items:center;
+  font-weight:700;
+}
+.account small{display:block;color:#999caf;font-size:11px}
+
+.main{
+  width:calc(100% - 255px);
+  margin-right:255px;
+  padding:30px 36px;
+  max-width:1800px;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:32px;
+}
+.topbar h1{font-size:23px;margin:0}
+.topbar p{color:var(--muted);font-size:13px;margin:5px 0 0}
+.top-actions{display:flex;align-items:center;gap:12px}
+.store-status{
+  background:#e7f7f0;
+  color:#15976b;
+  border-radius:30px;
+  padding:8px 14px;
+  font-size:12px;
+}
+.page{display:none}
+.page.active{display:block}
+.welcome{
+  background:linear-gradient(115deg,#24243c,#51458e);
+  border-radius:20px;
+  color:white;
+  padding:30px;
+  position:relative;
+  overflow:hidden;
+  margin-bottom:25px;
+}
+.welcome:after{
+  content:"وَشْي";
+  position:absolute;
+  left:30px;
+  top:10px;
+  font-size:100px;
+  font-weight:700;
+  color:#ffffff09;
+}
+.welcome h2{font-size:24px;margin:0 0 8px}
+.welcome p{color:#d0cce8;font-size:13px;margin:0}
+.section-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:28px 0 15px;
+}
+.section-heading h2{font-size:17px;margin:0}
+.section-heading p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:15px;
+}
+.stat-card,.panel{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:20px;
+}
+.stat-icon{
+  width:43px;height:43px;
+  border-radius:13px;
+  background:var(--purple-light);
+  display:grid;
+  place-items:center;
+  font-size:20px;
+  margin-bottom:16px;
+}
+.stat-card h3{font-size:25px;margin:0 0 4px}
+.stat-card p{color:var(--muted);font-size:12px;margin:0}
+.stat-note{font-size:11px;color:var(--muted);margin-top:12px}
+.content-grid{
+  display:grid;
+  grid-template-columns:1.4fr 1fr;
+  gap:17px;
+  margin-top:20px;
+}
+.panel h3{font-size:15px;margin:0 0 17px}
+.empty-state{
+  padding:30px 15px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+.empty-state .big-icon{font-size:32px;margin-bottom:10px}
+.quick-actions{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+.quick-action{
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:16px 12px;
+  background:white;
+  text-align:right;
+  color:var(--text);
+}
+.quick-action:hover{border-color:var(--purple)}
+.quick-action span{display:block;font-size:22px;margin-bottom:8px}
+.quick-action strong{font-size:13px}
+.quick-action small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.form-card{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:24px;
+  margin-bottom:18px;
+}
+.form-card h3{margin:0 0 20px;font-size:16px}
+.field{margin-bottom:17px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
+.field input{
+  width:100%;
+  padding:13px 14px;
+  border:1px solid var(--border);
+  background:#fafafd;
+  border-radius:10px;
+  outline:none;
+  font-size:14px;
+}
+.field input:focus{border-color:var(--purple)}
+.primary-btn{
+  background:var(--purple);
+  color:white;
+  border:0;
+  border-radius:10px;
+  padding:12px 22px;
+  font-weight:600;
+}
+.primary-btn:hover{background:#6252c5}
+.secondary-btn{
+  background:#f0effb;
+  color:var(--purple);
+  border:0;
+  border-radius:10px;
+  padding:11px 17px;
+}
+.danger{background:#fff0f1!important;color:#c13e4a!important}
+.products-list .product{
+  background:white;
+  border:1px solid var(--border);
+  padding:17px;
+  border-radius:13px;
+  margin:12px 0;
+}
+.product img{width:100px;height:100px;object-fit:cover;border-radius:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1;min-width:100px}
+#message,#offerMessage,#storeMessage{font-size:13px;color:var(--muted);margin-top:10px}
+.check-row{display:flex;align-items:center;gap:10px;font-size:13px;margin:15px 0}
+.check-row input{width:auto}
+.page-description{color:var(--muted);font-size:13px;margin:-5px 0 22px}
+.placeholder-box{
+  border:1px dashed #d9d7e8;
+  border-radius:15px;
+  padding:35px 20px;
+  text-align:center;
+  background:#fff;
+}
+.placeholder-box strong{display:block;margin:10px}
+.placeholder-box p{color:var(--muted);font-size:13px;margin:0}
+#products{margin-top:15px}
+
+@media(max-width:1050px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+  .sidebar{
+    width:70px;
+    padding:18px 8px;
+  }
+  .brand{justify-content:center;padding:5px 0 22px}
+  .brand-text,.nav-title,.nav-label,.account-info{display:none}
+  .brand-logo{width:43px;height:43px}
+  .nav-btn{justify-content:center;padding:13px 5px}
+  .nav-icon{font-size:21px}
+  .account{justify-content:center;padding:5px 0}
+  .main{
+    width:calc(100% - 70px);
+    margin-right:70px;
+    padding:22px 14px;
+  }
+  .topbar{align-items:flex-start;gap:10px}
+  .topbar h1{font-size:19px}
+  .store-status{font-size:10px;padding:7px 9px}
+  .welcome{padding:23px 18px}
+  .welcome h2{font-size:20px}
+  .stats{gap:9px}
+  .stat-card{padding:14px}
+  .stat-card h3{font-size:21px}
+  .content-grid{grid-template-columns:1fr}
+  .form-card{padding:17px}
+}
 </style>
 </head>
-<body>
-<main>
-<h1>وَشْي | لوحة التحكم</h1>
-<p>إدارة منتجات متجرك</p>
 
-<section class="card" id="login">
+<body>
+
+<section class="card hidden" id="login">
   <h3>جاري التحقق من حسابك...</h3>
   <div id="loginMessage">يرجى الانتظار</div>
 </section>
 
 <section id="dashboard" class="hidden">
-  <div class="card">
-  <h3>إدارة عرض المتجر</h3>
+<div class="app">
 
-  <input id="offerLabel" placeholder="العبارة الصغيرة">
-  <input id="offerTitle" placeholder="عنوان العرض">
-  <input id="offerDescription" placeholder="وصف العرض">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">و</div>
+    <div class="brand-text">
+      <h2>وَشْي</h2>
+      <small>إدارة متجرك بسهولة</small>
+    </div>
+  </div>
 
-  <label>
-    <input id="offerActive" type="checkbox" checked>
-    إظهار العرض في المتجر
-  </label>
+  <div class="nav-title">القائمة الرئيسية</div>
 
-  <button onclick="saveOffer()">حفظ العرض</button>
-  <div id="offerMessage"></div>
+  <button class="nav-btn active" onclick="showSection('home',this)">
+    <span class="nav-icon">⌂</span><span class="nav-label">الرئيسية</span>
+  </button>
+  <button class="nav-btn" onclick="showSection('productsPage',this)">
+    <span class="nav-icon">▦</span><span class="nav-label">المنتجات</span>
+  </button>
+  <button class="nav-btn" onclick="showSection('offersPage',this)">
+    <span class="nav-icon">◇</span><span class="nav-label">العروض</span>
+  </button>
+  <button class="nav-btn" onclick="showSection('analyticsPage',this)">
+    <span class="nav-icon">▥</span><span class="nav-label">الإحصائيات</span>
+  </button>
+
+  <div class="nav-title">إدارة المتجر</div>
+  <button class="nav-btn" onclick="showSection('settingsPage',this)">
+    <span class="nav-icon">⚙</span><span class="nav-label">إعدادات المتجر</span>
+  </button>
+
+  <div class="sidebar-bottom">
+    <div class="account">
+      <div class="avatar">و</div>
+      <div class="account-info">
+        <strong>حساب التاجر</strong>
+        <small>لوحة إدارة وَشْي</small>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div>
+    <h1 id="pageTitle">الرئيسية</h1>
+    <p>مرحبًا بك في لوحة إدارة متجرك</p>
+  </div>
+  <div class="top-actions">
+    <span class="store-status">● المتجر نشط</span>
+  </div>
+</header>
+
+<!-- الرئيسية -->
+<section class="page active" id="home">
+  <div class="welcome">
+    <h2>أهلًا بك في وَشْي 👋</h2>
+    <p>كل ما تحتاجه لإدارة متجرك ومتابعة أدائه من مكان واحد.</p>
+  </div>
+
+  <div class="section-heading">
+    <div>
+      <h2>نظرة عامة</h2>
+      <p>ملخص أداء متجرك</p>
+    </div>
+  </div>
+
+<div class="stats">
+  <div class="stat-card">
+    <div class="stat-icon">👁</div>
+    <h3 id="homeVisitsCount">—</h3>
+    <p>زيارات المتجر</p>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon">🛒</div>
+    <h3 id="homeCartAddsCount">—</h3>
+    <p>إضافات السلة</p>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon">💬</div>
+    <h3 id="homeWhatsappClicksCount">—</h3>
+    <p>ضغطات واتساب</p>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon">📦</div>
+    <h3 id="homeProductsCount">—</h3>
+    <p>المنتجات المنشورة</p>
+  </div>
 </div>
 
-<div class="card">
-  <h3>بيانات المتجر</h3>
+  <div class="content-grid">
+    <div class="panel">
+      <h3>الوصول السريع</h3>
+      <div class="quick-actions">
+        <button class="quick-action" onclick="showSection('productsPage')">
+          <span>＋</span>
+          <strong>إضافة منتج</strong>
+          <small>أضف منتجًا جديدًا لمتجرك</small>
+        </button>
+        <button class="quick-action" onclick="showSection('offersPage')">
+          <span>◇</span>
+          <strong>إدارة العروض</strong>
+          <small>جهّز عروضك الترويجية</small>
+        </button>
+        <button class="quick-action" onclick="showSection('settingsPage')">
+          <span>⚙</span>
+          <strong>بيانات المتجر</strong>
+          <small>حدّث بيانات التواصل</small>
+        </button>
+        <button class="quick-action" onclick="showSection('analyticsPage')">
+          <span>▥</span>
+          <strong>الإحصائيات</strong>
+          <small>تابع أداء متجرك</small>
+        </button>
+      </div>
+    </div>
 
-  <input id="storeName" placeholder="اسم المتجر">
-  <input id="storeWhatsapp" placeholder="رقم الواتساب">
+    <div class="panel">
+      <h3>متابعة تجهيز المتجر</h3>
+      <div class="empty-state">
+        <div class="big-icon">✦</div>
+        <strong>متجرك يبدأ من هنا</strong>
+        أضف منتجاتك، جهّز عروضك، وأكمل بيانات متجرك حتى يكون جاهزًا لاستقبال العملاء.
+      </div>
+    </div>
+  </div>
+</section>
 
-  <button onclick="saveStore()">حفظ بيانات المتجر</button>
-  <div id="storeMessage"></div>
-</div>
+<!-- المنتجات -->
+<section class="page" id="productsPage">
+  <div class="section-heading">
+    <div>
+      <h2>إدارة المنتجات</h2>
+      <p>أضف منتجاتك ونظّمها وتابع توفرها</p>
+    </div>
+  </div>
 
-<div class="card">
-<h3>إضافة منتج</h3>
-<input id="name" placeholder="اسم المنتج">
-<input id="price" type="number" placeholder="السعر">
-<input id="description" placeholder="وصف المنتج">
-<input id="category" placeholder="التصنيف">
-<input id="image" type="file" accept="image/*">
-<button onclick="addProduct()">إضافة المنتج</button>
-<div id="message"></div>
-</div>
+  <div class="form-card">
+    <h3>＋ إضافة منتج جديد</h3>
+    <div class="field">
+      <label>اسم المنتج</label>
+      <input id="name" placeholder="مثال: بوكس شوكولاتة فاخر">
+    </div>
+    <div class="field">
+      <label>السعر (ريال)</label>
+      <input id="price" type="number" placeholder="0.00">
+    </div>
+    <div class="field">
+      <label>وصف المنتج</label>
+      <input id="description" placeholder="اكتب وصفًا مختصرًا للمنتج">
+    </div>
+    <div class="field">
+      <label>التصنيف</label>
+      <input id="category" placeholder="مثال: شوكولاتة">
+    </div>
+    <div class="field">
+      <label>صورة المنتج</label>
+      <input id="image" type="file" accept="image/*">
+    </div>
+    <button class="primary-btn" onclick="addProduct()">إضافة المنتج</button>
+    <div id="message"></div>
+  </div>
 
-<div class="card">
-<h3>منتجات المتجر</h3>
-<div id="products">جاري تحميل المنتجات...</div>
+  <div class="section-heading">
+    <div>
+      <h2>منتجات متجرك</h2>
+      <p>إدارة المنتجات الحالية</p>
+    </div>
+  </div>
+  <div id="products" class="products-list">جاري تحميل المنتجات...</div>
+</section>
+
+<!-- العروض -->
+<section class="page" id="offersPage">
+  <div class="section-heading">
+    <div>
+      <h2>العروض الترويجية</h2>
+      <p>جهّز عروض متجرك لتظهر لعملائك</p>
+    </div>
+  </div>
+
+  <div class="placeholder-box" style="margin-bottom:18px">
+    <div style="font-size:35px">🎯</div>
+    <strong>مساحة العروض الترويجية</strong>
+    <p>نعمل على تجهيز نظام يدعم ثلاثة عروض بصور مخصصة وانتقال تلقائي بينها في واجهة المتجر.</p>
+  </div>
+
+  <div class="form-card">
+    <h3>إعداد العرض الحالي</h3>
+    <div class="field">
+      <label>العبارة الصغيرة</label>
+      <input id="offerLabel" placeholder="مثال: لفترة محدودة">
+    </div>
+    <div class="field">
+      <label>عنوان العرض</label>
+      <input id="offerTitle" placeholder="عنوان العرض">
+    </div>
+    <div class="field">
+      <label>وصف العرض</label>
+      <input id="offerDescription" placeholder="تفاصيل العرض">
+    </div>
+    <label class="check-row">
+      <input id="offerActive" type="checkbox" checked>
+      إظهار العرض في المتجر
+    </label>
+    <button class="primary-btn" onclick="saveOffer()">حفظ العرض</button>
+    <div id="offerMessage"></div>
+  </div>
+</section>
+
+<!-- الإحصائيات -->
+<section class="page" id="analyticsPage">
+  <div class="section-heading">
+    <div>
+      <h2>إحصائيات المتجر</h2>
+      <p>تابع تفاعل العملاء مع متجرك</p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-icon">👁</div>
+      <h3 id="visitsCount">—</h3>
+      <p>زيارات المتجر</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">🛒</div>
+      <h3 id="cartAddsCount">—</h3>
+      <p>إضافات السلة</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">💬</div>
+      <h3 id="whatsappClicksCount">—</h3>
+      <p>نقرات واتساب</p>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">⭐</div>
+      <h3 id="popularProduct">—</h3>
+      <p>الأكثر إضافة للسلة</p>
+    </div>
+  </div>
+
+  <div class="placeholder-box" style="margin-top:20px">
+    <div style="font-size:35px">📊</div>
+    <strong>تحليلات أداء متجرك</strong>
+    <p>الزيارات تمثل مرات تحميل صفحة المتجر، وليست عدد الزوار الفريدين.</p>
+  </div>
+</section>
+
+<!-- إعدادات المتجر -->
+<section class="page" id="settingsPage">
+  <div class="section-heading">
+    <div>
+      <h2>إعدادات المتجر</h2>
+      <p>تحكم في بيانات متجرك الأساسية</p>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h3>بيانات المتجر</h3>
+    <div class="field">
+      <label>اسم المتجر</label>
+      <input id="storeName" placeholder="اسم المتجر">
+    </div>
+    <div class="field">
+      <label>رقم واتساب</label>
+      <input id="storeWhatsapp" placeholder="9665xxxxxxxx">
+    </div>
+    <button class="primary-btn" onclick="saveStore()">حفظ التغييرات</button>
+    <div id="storeMessage"></div>
+  </div>
+</section>
+
+</main>
 </div>
 </section>
-</main>
+
 
 <script>
 const API = "https://washi-api.kkaaras93.workers.dev";
 let adminToken = sessionStorage.getItem("washi_token") || "";
+
+
+function showSection(sectionId, button) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  const selectedPage = document.getElementById(sectionId);
+
+  if (!selectedPage) return;
+
+  selectedPage.classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  if (button) {
+    button.classList.add("active");
+  } else {
+    const navButton = document.querySelector(
+      `.nav-btn[onclick*="${sectionId}"]`
+    );
+    if (navButton) navButton.classList.add("active");
+  }
+
+  const titles = {
+    home: "الرئيسية",
+    productsPage: "المنتجات",
+    offersPage: "العروض",
+    analyticsPage: "الإحصائيات",
+    settingsPage: "إعدادات المتجر"
+  };
+
+  document.getElementById("pageTitle").textContent =
+    titles[sectionId] || "لوحة التحكم";
+}
+
+async function loadAnalytics() {
+  try {
+    const res = await fetch(API + "/api/admin/analytics", {
+      headers: {
+        "Authorization": "Bearer " + adminToken
+      }
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.error || "تعذر تحميل الإحصائيات");
+
+    document.getElementById("visitsCount").textContent = data.visits;
+    document.getElementById("cartAddsCount").textContent = data.cart_adds;
+    document.getElementById("whatsappClicksCount").textContent = data.whatsapp_clicks;
+    document.getElementById("homeVisitsCount").textContent = data.visits;
+    document.getElementById("homeCartAddsCount").textContent = data.cart_adds;
+    document.getElementById("homeWhatsappClicksCount").textContent = data.whatsapp_clicks;
+
+    document.getElementById("popularProduct").textContent =
+      data.popular_product
+        ? data.popular_product.name + " (" + data.popular_product.total + ")"
+        : "لا يوجد";
+
+  } catch (e) {
+    console.error("خطأ تحميل الإحصائيات:", e);
+  }
+}
 
 async function login() {
   const msg = document.getElementById("loginMessage");
@@ -113,6 +728,7 @@ async function login() {
     await loadStore();
     await loadOffer();
     await loadProducts();
+    await loadAnalytics();
 
   } catch (e) {
     msg.textContent = "تعذر الاتصال بالخادم";
@@ -237,6 +853,8 @@ const data = await res.json();
 
     if(!res.ok) throw new Error(data.error || "حدث خطأ");
     box.innerHTML = "";
+    document.getElementById("homeProductsCount").textContent =
+  data.products.filter(p => Number(p.is_available) === 1).length;
 
     if(!data.products.length){
       box.textContent = "لا توجد منتجات حتى الآن";
@@ -327,6 +945,7 @@ availability.onclick = async () => {
         label.appendChild(input);
         form.appendChild(label);
 
+    
         return input;
       }
 
@@ -334,7 +953,7 @@ availability.onclick = async () => {
       const priceInput = makeInput("السعر", p.price, "number");
       const descInput = makeInput("الوصف", p.description);
       const categoryInput = makeInput("التصنيف", p.category);
-      
+
       const save = document.createElement("button");
       save.textContent = "حفظ التعديلات";
       const imageInput = document.createElement("input");
@@ -486,7 +1105,7 @@ async function addProduct(){
   const price = document.getElementById("price").value;
   const message = document.getElementById("message");
   let imageFile = document.getElementById("image").files[0];
-  
+
   if(!name || price === ""){
     message.textContent = "أدخل اسم المنتج والسعر";
     return;
@@ -762,6 +1381,7 @@ canvas.onpointermove = e=>{
     img.src = URL.createObjectURL(file);
   });
 }
+login();
 </script>
 <style>
 #cropModal{
