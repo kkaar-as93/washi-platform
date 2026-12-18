@@ -330,7 +330,46 @@ button{cursor:pointer}
   .content-grid{grid-template-columns:1fr}
   .form-card{padding:17px}
 }
+.analytics-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.filter-btn {
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--text);
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  transition: .2s;
+}
+
+.filter-btn:hover {
+  border-color: var(--purple);
+  color: var(--purple);
+}
+
+.filter-btn.active {
+  background: var(--purple);
+  color: white;
+  border-color: var(--purple);
+}
+
+@media(max-width:700px) {
+  .analytics-filters {
+    gap: 7px;
+  }
+
+  .filter-btn {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
@@ -563,6 +602,12 @@ button{cursor:pointer}
       <p>تابع تفاعل العملاء مع متجرك</p>
     </div>
   </div>
+  <div class="analytics-filters">
+  <button class="filter-btn active" onclick="loadAnalytics('today')">اليوم</button>
+  <button class="filter-btn" onclick="loadAnalytics('7d')">آخر 7 أيام</button>
+  <button class="filter-btn" onclick="loadAnalytics('30d')">آخر 30 يومًا</button>
+  <button class="filter-btn" onclick="loadAnalytics('all')">الكل</button>
+</div>
 
   <div class="stats">
     <div class="stat-card">
@@ -590,11 +635,17 @@ button{cursor:pointer}
     </div>
   </div>
 
-  <div class="placeholder-box" style="margin-top:20px">
-    <div style="font-size:35px">📊</div>
-    <strong>تحليلات أداء متجرك</strong>
-    <p>الزيارات تمثل مرات تحميل صفحة المتجر، وليست عدد الزوار الفريدين.</p>
+
+<div class="placeholder-box" style="margin-top:20px">
+  <strong>تحليلات أداء متجرك</strong>
+  <p>حركة التفاعل مع متجرك خلال الفترة المحددة</p>
+  <div style="height:320px; position:relative; margin-top:20px;">
+    <canvas id="analyticsChart"></canvas>
   </div>
+  <p style="margin-top:12px; font-size:12px;">
+    الزيارات تمثل مرات تحميل صفحة المتجر، وليست عدد الزوار الفريدين.
+  </p>
+</div>
 </section>
 
 <!-- إعدادات المتجر -->
@@ -667,9 +718,20 @@ function showSection(sectionId, button) {
     titles[sectionId] || "لوحة التحكم";
 }
 
-async function loadAnalytics() {
+
+let analyticsChart = null;
+
+async function loadAnalytics(period = "all") {
+
+  document.querySelectorAll(".analytics-filters .filter-btn").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.getAttribute("onclick") === `loadAnalytics('${period}')`
+    );
+  });
+
   try {
-    const res = await fetch(API + "/api/admin/analytics", {
+    const res = await fetch(API + "/api/admin/analytics?period=" + period, {
       headers: {
         "Authorization": "Bearer " + adminToken
       }
@@ -691,10 +753,83 @@ async function loadAnalytics() {
         ? data.popular_product.name + " (" + data.popular_product.total + ")"
         : "لا يوجد";
 
+    const daily = data.daily_stats || [];
+    const labels = daily.map(item => item.day);
+    const canvas = document.getElementById("analyticsChart");
+
+    if (!canvas || typeof Chart === "undefined") {
+      throw new Error("تعذر تحميل مكتبة الرسم البياني");
+    }
+
+    if (analyticsChart) {
+      analyticsChart.destroy();
+    }
+
+    analyticsChart = new Chart(canvas, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "الزيارات",
+            data: daily.map(item => Number(item.visits)),
+            borderColor: "#7564dc",
+            backgroundColor: "#7564dc20",
+            tension: 0.35,
+            fill: true
+          },
+          {
+            label: "إضافات السلة",
+            data: daily.map(item => Number(item.cart_adds)),
+            borderColor: "#1eaa79",
+            backgroundColor: "#1eaa7920",
+            tension: 0.35,
+            fill: true
+          },
+          {
+            label: "نقرات واتساب",
+            data: daily.map(item => Number(item.whatsapp_clicks)),
+            borderColor: "#e6a23c",
+            backgroundColor: "#e6a23c20",
+            tension: 0.35,
+            fill: true
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          intersect: false,
+          mode: "index"
+        },
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              usePointStyle: true,
+              font: {
+                family: "IBM Plex Sans Arabic"
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              precision: 0
+            }
+          }
+        }
+      }
+    });
+
   } catch (e) {
     console.error("خطأ تحميل الإحصائيات:", e);
   }
 }
+
 
 async function login() {
   const msg = document.getElementById("loginMessage");
