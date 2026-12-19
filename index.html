@@ -40,52 +40,124 @@ header{
 }
 .offers{
   max-width:1014px;
+  height:370px;
   margin:0 auto 22px;
-  padding:28px 25px;
-  min-height:180px;
   border-radius:18px;
-  background:linear-gradient(120deg,#4c4033,#927b5c);
-  color:white;
-  display:flex;
-  align-items:center;
   overflow:hidden;
   position:relative;
+  background:#4c4033;
+  color:white;
+}
+
+.offer-slide{
+  position:absolute;
+  inset:0;
+  display:none;
+}
+
+.offer-slide.active{
+  display:flex;
+  align-items:center;
+}
+
+.offer-slide img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.offer-overlay{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,transparent 5%,#0009 100%);
 }
 
 .offer-content{
   position:relative;
-  z-index:1;
+  z-index:2;
+  padding:35px;
+  max-width:600px;
 }
 
 .offer-label{
   display:inline-block;
   font-size:12px;
-  background:#ffffff25;
-  padding:5px 12px;
+  background:#ffffff30;
+  padding:6px 13px;
   border-radius:20px;
-  margin-bottom:10px;
+  margin-bottom:12px;
 }
 
 .offer-content h2{
-  font-size:25px;
-  margin:0 0 8px;
+  font-size:30px;
+  margin:0 0 10px;
 }
 
 .offer-content p{
-  font-size:14px;
+  font-size:15px;
   margin:0;
   color:#f0e9df;
 }
 
+.offer-dots{
+  position:absolute;
+  bottom:17px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:8px;
+  z-index:4;
+}
+
+.offer-dot{
+  width:8px;
+  height:8px;
+  border:0;
+  border-radius:20px;
+  background:#ffffff80;
+  padding:0;
+}
+
+.offer-dot.active{
+  width:23px;
+  background:white;
+}
+
+.offer-arrow{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:4;
+  width:38px;
+  height:38px;
+  border:0;
+  border-radius:50%;
+  background:#ffffffd9;
+  color:#26251f;
+}
+
+.offer-prev{right:15px}
+.offer-next{left:15px}
+
 @media(max-width:650px){
   .offers{
     margin:0 18px 20px;
-    min-height:155px;
-    padding:22px 18px;
+    height:230px;
+    border-radius:14px;
+  }
+
+  .offer-content{
+    padding:20px;
   }
 
   .offer-content h2{
     font-size:21px;
+  }
+
+  .offer-content p{
+    font-size:12px;
   }
 }
 .categories{
@@ -230,11 +302,12 @@ header{
 
 <nav class="categories" id="categories"></nav>
 <section class="offers" id="offers">
-  <div class="offer-content">
-    <span class="offer-label">عروضنا المميزة</span>
-    <h2>عروض تستحق التجربة</h2>
-    <p>اكتشف اختياراتنا المميزة بأسعار خاصة</p>
-  </div>
+  <div id="offerSlides"></div>
+
+  <button class="offer-arrow offer-prev" onclick="changeOffer(-1)">❯</button>
+  <button class="offer-arrow offer-next" onclick="changeOffer(1)">❮</button>
+
+  <div class="offer-dots" id="offerDots"></div>
 </section>
 <main class="products" id="products"></main>
 
@@ -296,16 +369,7 @@ async function loadProducts() {
     document.getElementById("storeName").textContent = STORE.name;
     document.getElementById("storeSubtitle").textContent = STORE.subtitle;
 
-    const offerSection = document.getElementById("offers");
-
-if (data.offer) {
-  offerSection.style.display = "flex";
-  offerSection.querySelector(".offer-label").textContent = data.offer.label || "";
-  offerSection.querySelector("h2").textContent = data.offer.title || "";
-  offerSection.querySelector("p").textContent = data.offer.description || "";
-} else {
-  offerSection.style.display = "none";
-}
+renderOffers(data.offers || []);
 
     productsData = data.products.map(p => ({
       id: p.id,
@@ -326,6 +390,66 @@ if (data.offer) {
   }
 }
 
+let offerIndex = 0;
+let offerTimer = null;
+
+function renderOffers(offers) {
+  const section = document.getElementById("offers");
+  const slides = document.getElementById("offerSlides");
+  const dots = document.getElementById("offerDots");
+
+offers = offers.filter(o => o.image_url);
+
+  if (!offers.length) {
+    section.style.display = "none";
+    return;
+  }
+
+  section.style.display = "block";
+  offerIndex = 0;
+
+  slides.innerHTML = offers.map((o, i) => `
+    <div class="offer-slide ${i === 0 ? "active" : ""}">
+      <img src="${o.image_url}" alt="${o.title || "عرض"}">
+      <div class="offer-overlay"></div>
+      <div class="offer-content">
+        ${o.label ? `<span class="offer-label">${o.label}</span>` : ""}
+        <h2>${o.title || ""}</h2>
+        <p>${o.description || ""}</p>
+        ${o.link_url ? `<a href="${o.link_url}" style="color:white;display:inline-block;margin-top:15px">اكتشف العرض ←</a>` : ""}
+      </div>
+    </div>
+  `).join("");
+
+  dots.innerHTML = offers.map((o, i) => `
+    <button class="offer-dot ${i === 0 ? "active" : ""}" onclick="goToOffer(${i})"></button>
+  `).join("");
+
+  window.offerCount = offers.length;
+
+  if (offerTimer) clearInterval(offerTimer);
+
+  if (offers.length > 1) {
+    offerTimer = setInterval(() => changeOffer(1), 5000);
+  }
+}
+
+function goToOffer(index) {
+  const slides = document.querySelectorAll(".offer-slide");
+  const dots = document.querySelectorAll(".offer-dot");
+
+  if (!slides.length) return;
+
+  offerIndex = (index + slides.length) % slides.length;
+
+  slides.forEach((s, i) => s.classList.toggle("active", i === offerIndex));
+  dots.forEach((d, i) => d.classList.toggle("active", i === offerIndex));
+}
+
+function changeOffer(direction) {
+  if (!window.offerCount || window.offerCount < 2) return;
+  goToOffer(offerIndex + direction);
+}
 let cart=[];
 let activeCategory="الكل";
 
