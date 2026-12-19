@@ -52,12 +52,16 @@ header{
 .offer-slide{
   position:absolute;
   inset:0;
-  display:none;
+  display:flex;
+  align-items:center;
+  transform:translateX(100%);
+  transition:transform .55s ease;
+  pointer-events:none;
 }
 
 .offer-slide.active{
-  display:flex;
-  align-items:center;
+  pointer-events:auto;
+  transform:translateX(0);
 }
 
 .offer-slide img{
@@ -126,6 +130,7 @@ header{
 }
 
 .offer-arrow{
+  display:none;
   position:absolute;
   top:50%;
   transform:translateY(-50%);
@@ -426,6 +431,20 @@ offers = offers.filter(o => o.image_url);
   `).join("");
 
   window.offerCount = offers.length;
+  let touchStartX = 0;
+
+section.ontouchstart = (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+};
+
+section.ontouchend = (e) => {
+  const touchEndX = e.changedTouches[0].screenX;
+  const difference = touchEndX - touchStartX;
+
+  if (Math.abs(difference) > 45) {
+    changeOffer(difference > 0 ? 1 : -1);
+  }
+};
 
   if (offerTimer) clearInterval(offerTimer);
 
@@ -440,10 +459,48 @@ function goToOffer(index) {
 
   if (!slides.length) return;
 
-  offerIndex = (index + slides.length) % slides.length;
+  const oldIndex = offerIndex;
+  const nextIndex = (index + slides.length) % slides.length;
 
-  slides.forEach((s, i) => s.classList.toggle("active", i === offerIndex));
-  dots.forEach((d, i) => d.classList.toggle("active", i === offerIndex));
+  if (oldIndex === nextIndex) return;
+
+  const direction = nextIndex === (oldIndex + 1) % slides.length ? 1 : -1;
+
+  slides.forEach((slide, i) => {
+    slide.style.transition = "none";
+    slide.style.zIndex = "0";
+
+    if (i === oldIndex) {
+      slide.style.transform = "translateX(0)";
+    } else if (i === nextIndex) {
+      slide.style.transform = direction > 0
+        ? "translateX(-100%)"
+        : "translateX(100%)";
+    }
+  });
+
+  slides[oldIndex].style.zIndex = "1";
+  slides[nextIndex].style.zIndex = "2";
+
+  slides[nextIndex].offsetWidth;
+
+  slides.forEach(slide => {
+    slide.style.transition = "transform .55s ease";
+  });
+
+  slides[oldIndex].style.transform =
+    direction > 0 ? "translateX(100%)" : "translateX(-100%)";
+
+  slides[nextIndex].style.transform = "translateX(0)";
+
+  slides[oldIndex].classList.remove("active");
+  slides[nextIndex].classList.add("active");
+
+  dots.forEach((dot, i) =>
+    dot.classList.toggle("active", i === nextIndex)
+  );
+
+  offerIndex = nextIndex;
 }
 
 function changeOffer(direction) {
