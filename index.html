@@ -149,9 +149,27 @@ header{
 @media(max-width:650px){
   .offers{
     margin:0 18px 20px;
-    height:230px;
+    height:auto;
+    aspect-ratio:1920 / 700;
     border-radius:14px;
   }
+
+  .offer-slide img{
+    object-fit:cover;
+  }
+
+  .offer-content{
+    padding:15px;
+  }
+
+  .offer-content h2{
+    font-size:21px;
+  }
+
+  .offer-content p{
+    font-size:12px;
+  }
+}
 
   .offer-content{
     padding:20px;
