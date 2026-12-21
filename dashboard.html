@@ -567,32 +567,141 @@ button{cursor:pointer}
 
   <div class="placeholder-box" style="margin-bottom:18px">
     <div style="font-size:35px">🎯</div>
-    <strong>مساحة العروض الترويجية</strong>
-    <p>نعمل على تجهيز نظام يدعم ثلاثة عروض بصور مخصصة وانتقال تلقائي بينها في واجهة المتجر.</p>
+
+<strong>مساحة العروض الترويجية</strong>
+<p>يمكنك إدارة ثلاثة عروض مستقلة لمتجرك.</p>
+</div>
+
+<div class="form-card">
+  <h3>العرض الأول</h3>
+  <div class="field">
+    <label>صورة العرض</label>
+    <input id="offerImage1" type="file" accept="image/*">
+    <img id="offerPreview1" style="display:none;width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:10px;">
+  </div>
+  <div class="field">
+    <label>العبارة الصغيرة</label>
+    <input id="offerLabel1" placeholder="مثال: لفترة محدودة">
+  </div>
+  <div class="field">
+    <label>عنوان العرض</label>
+    <input id="offerTitle1" placeholder="عنوان العرض">
+  </div>
+  <div class="field">
+    <label>وصف العرض</label>
+    <input id="offerDescription1" placeholder="تفاصيل العرض">
+  </div>
+  <div class="field">
+    <label>رابط عند الضغط على العرض (اختياري)</label>
+    <input id="offerLink1" type="url" placeholder="https://example.com">
+  </div>
+  <label class="check-row">
+    <input id="offerActive1" type="checkbox" checked>
+    إظهار العرض في المتجر
+  </label>
+  <button class="primary-btn" onclick="saveOffer(1)">حفظ العرض الأول</button>
+</div>
+
+<div class="form-card">
+  <h3>العرض الثاني</h3>
+  <div class="field">
+    <label>صورة العرض</label>
+    <input id="offerImage2" type="file" accept="image/*">
+    <img id="offerPreview2" style="display:none;width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:10px;">
+  </div>
+  <div class="field">
+    <label>العبارة الصغيرة</label>
+    <input id="offerLabel2">
+  </div>
+  <div class="field">
+    <label>عنوان العرض</label>
+    <input id="offerTitle2">
+  </div>
+  <div class="field">
+    <label>وصف العرض</label>
+    <input id="offerDescription2">
+  </div>
+  <div class="field">
+    <label>رابط عند الضغط على العرض (اختياري)</label>
+    <input id="offerLink2" type="url">
+  </div>
+  <label class="check-row">
+    <input id="offerActive2" type="checkbox">
+    إظهار العرض في المتجر
+  </label>
+  <button class="primary-btn" onclick="saveOffer(2)">حفظ العرض الثاني</button>
+</div>
+
+<div class="form-card">
+  <h3>العرض الثالث</h3>
+  <div class="field">
+    <label>صورة العرض</label>
+    <input id="offerImage3" type="file" accept="image/*">
+    <img id="offerPreview3" style="display:none;width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:10px;">
+  </div>
+  <div class="field">
+    <label>العبارة الصغيرة</label>
+    <input id="offerLabel3">
+  </div>
+  <div class="field">
+    <label>عنوان العرض</label>
+    <input id="offerTitle3">
+  </div>
+  <div class="field">
+    <label>وصف العرض</label>
+    <input id="offerDescription3">
+  </div>
+  <div class="field">
+    <label>رابط عند الضغط على العرض (اختياري)</label>
+    <input id="offerLink3" type="url">
+  </div>
+  <label class="check-row">
+    <input id="offerActive3" type="checkbox">
+    إظهار العرض في المتجر
+  </label>
+  <button class="primary-btn" onclick="saveOffer(3)">حفظ العرض الثالث</button>
+</div>
+
+<div class="form-card">
+  <h3>بانر المنتجات</h3>
+
+  <div class="field">
+    <label>صورة البانر</label>
+    <input id="offerImage4" type="file" accept="image/*">
+    <img id="offerPreview4" style="display:none;width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:10px;">
   </div>
 
-  <div class="form-card">
-    <h3>إعداد العرض الحالي</h3>
-    <div class="field">
-      <label>العبارة الصغيرة</label>
-      <input id="offerLabel" placeholder="مثال: لفترة محدودة">
-    </div>
-    <div class="field">
-      <label>عنوان العرض</label>
-      <input id="offerTitle" placeholder="عنوان العرض">
-    </div>
-    <div class="field">
-      <label>وصف العرض</label>
-      <input id="offerDescription" placeholder="تفاصيل العرض">
-    </div>
-    <label class="check-row">
-      <input id="offerActive" type="checkbox" checked>
-      إظهار العرض في المتجر
-    </label>
-    <button class="primary-btn" onclick="saveOffer()">حفظ العرض</button>
-    <div id="offerMessage"></div>
+  <div class="field">
+    <label>العبارة الصغيرة</label>
+    <input id="offerLabel4">
   </div>
+
+  <div class="field">
+    <label>عنوان البانر</label>
+    <input id="offerTitle4">
+  </div>
+
+  <div class="field">
+    <label>وصف البانر</label>
+    <input id="offerDescription4">
+  </div>
+
+  <div class="field">
+    <label>رابط عند الضغط على البانر (اختياري)</label>
+    <input id="offerLink4" type="url">
+  </div>
+
+  <label class="check-row">
+    <input id="offerActive4" type="checkbox">
+    إظهار البانر في المتجر
+  </label>
+
+  <button class="primary-btn" onclick="saveOffer(4)">حفظ بانر المنتجات</button>
+</div>
+
+<div id="offerMessage"></div>
 </section>
+
 
 <!-- الإحصائيات -->
 <section class="page" id="analyticsPage">
@@ -917,6 +1026,7 @@ async function saveStore() {
     message.textContent = error.message;
   }
 }
+
 async function loadOffer() {
   const message = document.getElementById("offerMessage");
 
@@ -930,32 +1040,151 @@ async function loadOffer() {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "فشل تحميل العرض");
+      throw new Error(data.error || "فشل تحميل العروض");
     }
 
-    const offer = data.offer || {};
+    const offers = data.offers || [];
 
-    document.getElementById("offerLabel").value = offer.label || "";
-    document.getElementById("offerTitle").value = offer.title || "";
-    document.getElementById("offerDescription").value = offer.description || "";
-    document.getElementById("offerActive").checked = offer.is_active == 1;
+    for (let position = 1; position <= 4; position++) {
+      const offer = offers.find(o => Number(o.position) === position) || {};
+
+      document.getElementById(`offerLabel${position}`).value = offer.label || "";
+      document.getElementById(`offerTitle${position}`).value = offer.title || "";
+      document.getElementById(`offerDescription${position}`).value = offer.description || "";
+      document.getElementById(`offerLink${position}`).value = offer.link_url || "";
+      document.getElementById(`offerActive${position}`).checked = Number(offer.is_active) === 1;
+
+      const imageInput = document.getElementById(`offerImage${position}`);
+      const preview = document.getElementById(`offerPreview${position}`);
+
+      imageInput.dataset.currentImage = offer.image_url || "";
+
+      if (offer.image_url) {
+        preview.src = offer.image_url;
+        preview.style.display = "block";
+      } else {
+        preview.removeAttribute("src");
+        preview.style.display = "none";
+      }
+
+      imageInput.onchange = async () => {
+  const file = imageInput.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    message.textContent = "اختر ملف صورة صحيح";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    message.textContent = "حجم الصورة يجب ألا يتجاوز 5 ميجابايت";
+    imageInput.value = "";
+    return;
+  }
+
+  try {
+    const croppedFile = await cropOfferImage(file);
+
+    if (!croppedFile) {
+      imageInput.value = "";
+      return;
+    }
+
+    imageInput._croppedFile = croppedFile;
+
+    if (preview.dataset.previewUrl) {
+      URL.revokeObjectURL(preview.dataset.previewUrl);
+    }
+
+    const previewUrl = URL.createObjectURL(croppedFile);
+    preview.dataset.previewUrl = previewUrl;
+    preview.src = previewUrl;
+    preview.style.display = "block";
+
+    message.textContent = "تم اعتماد قص الصورة. اضغط حفظ العرض لتثبيتها.";
+
+  } catch (error) {
+    message.textContent = "تعذر تجهيز الصورة: " + error.message;
+  }
+};
+    }
 
   } catch (error) {
     message.textContent = error.message;
   }
 }
 
-async function saveOffer() {
+async function saveOffer(position) {
   const message = document.getElementById("offerMessage");
-
-  const offer = {
-    label: document.getElementById("offerLabel").value,
-    title: document.getElementById("offerTitle").value,
-    description: document.getElementById("offerDescription").value,
-    is_active: document.getElementById("offerActive").checked ? 1 : 0
-  };
+  const saveButton = document.querySelector(
+    `button[onclick="saveOffer(${position})"]`
+  );
 
   try {
+    saveButton.disabled = true;
+    saveButton.textContent = "جاري الحفظ...";
+
+    const imageInput = document.getElementById(`offerImage${position}`);
+    let imageUrl = imageInput.dataset.currentImage || "";
+let imageFile = imageInput._croppedFile || null;
+
+if (imageFile) {
+  if (imageFile.size > 5 * 1024 * 1024) {
+    throw new Error("حجم الصورة بعد القص يتجاوز 5 ميجابايت");
+  }
+      message.textContent = `جاري تجهيز صورة العرض ${position}...`;
+
+      const authRes = await fetch(API + "/api/admin/imagekit-auth", {
+        headers: {
+          Authorization: "Bearer " + adminToken
+        }
+      });
+
+      const auth = await authRes.json();
+
+      if (!authRes.ok) {
+        throw new Error(auth.error || "فشل تجهيز رفع الصورة");
+      }
+
+      const formData = new FormData();
+      formData.append("file", imageFile);
+      formData.append("fileName", imageFile.name);
+      formData.append("publicKey", auth.publicKey);
+      formData.append("token", auth.token);
+      formData.append("expire", auth.expire);
+      formData.append("signature", auth.signature);
+
+      message.textContent = `جاري رفع صورة العرض ${position}...`;
+
+      const uploadRes = await fetch(
+        "https://upload.imagekit.io/api/v1/files/upload",
+        {
+          method: "POST",
+          body: formData
+        }
+      );
+
+      const uploaded = await uploadRes.json();
+
+      if (!uploadRes.ok) {
+        throw new Error(uploaded.message || "فشل رفع الصورة");
+      }
+
+      imageUrl = uploaded.url;
+    }
+
+    const offer = {
+      position,
+      label: document.getElementById(`offerLabel${position}`).value,
+      title: document.getElementById(`offerTitle${position}`).value,
+      description: document.getElementById(`offerDescription${position}`).value,
+      image_url: imageUrl,
+      link_url: document.getElementById(`offerLink${position}`).value.trim(),
+      is_active: document.getElementById(`offerActive${position}`).checked ? 1 : 0
+    };
+
+    message.textContent = `جاري حفظ العرض ${position}...`;
+
     const response = await fetch(`${API}/api/admin/offers`, {
       method: "PUT",
       headers: {
@@ -967,13 +1196,26 @@ async function saveOffer() {
 
     const data = await response.json();
 
-    if (!response.ok) throw new Error(data.error || "فشل حفظ العرض");
+    if (!response.ok) {
+      throw new Error(data.error || "فشل حفظ العرض");
+    }
 
-    message.textContent = "تم حفظ العرض بنجاح";
+imageInput.dataset.currentImage = imageUrl;
+imageInput._croppedFile = null;
+imageInput.value = "";
+
+    message.textContent = `تم حفظ العرض ${position} بنجاح`;
+
   } catch (error) {
-    message.textContent = error.message;
+    message.textContent = "تعذر الحفظ: " + error.message;
+  } finally {
+    saveButton.disabled = false;
+saveButton.textContent = position === 4
+  ? "حفظ بانر المنتجات"
+  : `حفظ العرض ${["الأول", "الثاني", "الثالث"][position - 1]}`;
   }
 }
+
 async function loadProducts(){
   const box = document.getElementById("products");
   box.textContent = "جاري التحميل...";
@@ -1253,8 +1495,9 @@ if(imageFile){
 if(imageFile.size > 5 * 1024 * 1024){
   throw new Error("حجم الصورة يجب ألا يتجاوز 5 ميجابايت");
 }
-  imageFile = await cropProductImage(imageFile);
-        if(!imageFile){
+
+imageFile = await cropOfferImage(imageFile);
+if(!imageFile){
   message.textContent = "تم إلغاء تجهيز الصورة";
   return;
 }
@@ -1516,6 +1759,107 @@ canvas.onpointermove = e=>{
     img.src = URL.createObjectURL(file);
   });
 }
+function cropOfferImage(file) {
+  return new Promise((resolve, reject) => {
+    const modal = document.getElementById("offerCropModal");
+    const canvas = document.getElementById("offerCropCanvas");
+    const ctx = canvas.getContext("2d");
+    const zoom = document.getElementById("offerCropZoom");
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    const W = 1920;
+    const H = 700;
+
+    let base = 1;
+    let scale = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    let startX = 0;
+    let startY = 0;
+    let dragging = false;
+
+    function draw() {
+      scale = base * Number(zoom.value);
+
+      const w = img.width * scale;
+      const h = img.height * scale;
+
+      offsetX = Math.min(0, Math.max(W - w, offsetX));
+      offsetY = Math.min(0, Math.max(H - h, offsetY));
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(img, offsetX, offsetY, w, h);
+    }
+
+    img.onload = () => {
+      base = Math.max(W / img.width, H / img.height);
+
+      offsetX = (W - img.width * base) / 2;
+      offsetY = (H - img.height * base) / 2;
+
+      zoom.value = 1;
+      modal.style.display = "flex";
+      draw();
+
+      zoom.oninput = draw;
+
+      canvas.onpointerdown = e => {
+        const rect = canvas.getBoundingClientRect();
+
+        dragging = true;
+        startX = e.clientX * (W / rect.width) - offsetX;
+        startY = e.clientY * (H / rect.height) - offsetY;
+
+        canvas.setPointerCapture(e.pointerId);
+      };
+
+      canvas.onpointermove = e => {
+        if (!dragging) return;
+
+        const rect = canvas.getBoundingClientRect();
+
+        offsetX = e.clientX * (W / rect.width) - startX;
+        offsetY = e.clientY * (H / rect.height) - startY;
+
+        draw();
+      };
+
+      canvas.onpointerup = () => dragging = false;
+      canvas.onpointercancel = () => dragging = false;
+
+      document.getElementById("offerCropCancel").onclick = () => {
+        modal.style.display = "none";
+        URL.revokeObjectURL(objectUrl);
+        resolve(null);
+      };
+
+      document.getElementById("offerCropApply").onclick = () => {
+        canvas.toBlob(blob => {
+          if (!blob) {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error("تعذر تجهيز صورة العرض"));
+            return;
+          }
+
+          modal.style.display = "none";
+          URL.revokeObjectURL(objectUrl);
+
+          resolve(new File([blob], "offer-image.jpg", {
+            type: "image/jpeg"
+          }));
+        }, "image/jpeg", 0.9);
+      };
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("تعذر قراءة صورة العرض"));
+    };
+
+    img.src = objectUrl;
+  });
+}
 login();
 </script>
 <style>
@@ -1547,6 +1891,35 @@ login();
   margin:15px auto;
   cursor:grab;
 }
+#offerCropModal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#000b;
+  z-index:10000;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+
+#offerCropBox{
+  background:white;
+  padding:18px;
+  border-radius:14px;
+  width:100%;
+  max-width:850px;
+  text-align:center;
+}
+
+#offerCropCanvas{
+  width:100%;
+  aspect-ratio:1920/700;
+  background:#eee;
+  touch-action:none;
+  display:block;
+  margin:15px auto;
+  cursor:grab;
+}
 </style>
 
 <div id="cropModal">
@@ -1559,6 +1932,23 @@ login();
     <div style="display:flex;gap:10px;margin-top:15px">
       <button id="cropCancel" type="button">إلغاء</button>
       <button id="cropApply" type="button">اعتماد الصورة</button>
+    </div>
+  </div>
+</div>
+<div id="offerCropModal">
+  <div id="offerCropBox">
+    <h3>تجهيز صورة العرض</h3>
+    <p>حرّك الصورة وكبّرها حتى تناسب إطار العرض العريض</p>
+
+    <canvas id="offerCropCanvas" width="1920" height="700"></canvas>
+
+    <label>التكبير والتصغير</label>
+    <input id="offerCropZoom" type="range"
+      min="1" max="3" step="0.01" value="1">
+
+    <div style="display:flex;gap:10px;margin-top:15px">
+      <button id="offerCropCancel" type="button">إلغاء</button>
+      <button id="offerCropApply" type="button">اعتماد الصورة</button>
     </div>
   </div>
 </div>
