@@ -9,366 +9,369 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<style>
-*{box-sizing:border-box}
-:root{
-  --bg:#f5f6fa;
-  --white:#fff;
-  --dark:#171a2b;
-  --dark2:#22263a;
-  --purple:#7564dc;
-  --purple-light:#efedff;
-  --text:#202236;
-  --muted:#85899d;
-  --border:#ececf2;
-  --green:#1eaa79;
-}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:'IBM Plex Sans Arabic',Arial,sans-serif;
-}
-button,input{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
 
-#login{
-  max-width:430px;
-  margin:100px auto;
-  padding:35px;
-  background:white;
-  border-radius:20px;
-  text-align:center;
-  box-shadow:0 10px 40px #2022360c;
-}
-#login h3{font-size:21px}
-#loginMessage{color:var(--muted)}
+/* =================================
+   WASHi - Mobile Dashboard Redesign
+================================= */
 
-.app{
-  min-height:100vh;
-  display:flex;
-}
-.sidebar{
-  width:255px;
-  background:var(--dark);
-  color:white;
-  min-height:100vh;
-  padding:26px 17px;
-  position:fixed;
-  right:0;
-  top:0;
-  bottom:0;
-  z-index:10;
-  display:flex;
-  flex-direction:column;
-}
-.brand{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:5px 12px 30px;
-  border-bottom:1px solid #ffffff12;
-}
-.brand-logo{
-  width:43px;
-  height:43px;
-  border-radius:13px;
-  background:var(--purple);
-  display:grid;
-  place-items:center;
-  font-size:23px;
-  font-weight:700;
-}
-.brand h2{margin:0;font-size:23px}
-.brand small{color:#a7a8ba;font-size:11px}
-.nav-title{
-  color:#85899f;
-  font-size:11px;
-  padding:25px 13px 10px;
-}
-.nav-btn{
-  width:100%;
-  border:0;
-  background:transparent;
-  color:#b6b8c9;
-  padding:13px 14px;
-  border-radius:11px;
-  text-align:right;
-  display:flex;
-  align-items:center;
-  gap:13px;
-  margin:3px 0;
-  transition:.2s;
-  font-size:14px;
-}
-.nav-btn:hover,.nav-btn.active{
-  background:#ffffff12;
-  color:white;
-}
-.nav-btn.active{
-  background:#7564dc30;
-  color:#c5bbff;
-  border-right:3px solid #9384ff;
-}
-.nav-icon{font-size:19px;width:23px;text-align:center}
-.sidebar-bottom{
-  margin-top:auto;
-  border-top:1px solid #ffffff12;
-  padding-top:17px;
-}
-.account{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:10px;
-}
-.avatar{
-  width:38px;height:38px;
-  border-radius:12px;
-  background:#7564dc;
-  display:grid;place-items:center;
-  font-weight:700;
-}
-.account small{display:block;color:#999caf;font-size:11px}
+@media (max-width: 700px) {
 
-.main{
-  width:calc(100% - 255px);
-  margin-right:255px;
-  padding:30px 36px;
-  max-width:1800px;
-}
-.topbar{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-bottom:32px;
-}
-.topbar h1{font-size:23px;margin:0}
-.topbar p{color:var(--muted);font-size:13px;margin:5px 0 0}
-.top-actions{display:flex;align-items:center;gap:12px}
-.store-status{
-  background:#e7f7f0;
-  color:#15976b;
-  border-radius:30px;
-  padding:8px 14px;
-  font-size:12px;
-}
-.page{display:none}
-.page.active{display:block}
-.welcome{
-  background:linear-gradient(115deg,#24243c,#51458e);
-  border-radius:20px;
-  color:white;
-  padding:30px;
-  position:relative;
-  overflow:hidden;
-  margin-bottom:25px;
-}
-.welcome:after{
-  content:"وَشْي";
-  position:absolute;
-  left:30px;
-  top:10px;
-  font-size:100px;
-  font-weight:700;
-  color:#ffffff09;
-}
-.welcome h2{font-size:24px;margin:0 0 8px}
-.welcome p{color:#d0cce8;font-size:13px;margin:0}
-.section-heading{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin:28px 0 15px;
-}
-.section-heading h2{font-size:17px;margin:0}
-.section-heading p{font-size:12px;color:var(--muted);margin:5px 0 0}
-.stats{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:15px;
-}
-.stat-card,.panel{
-  background:white;
-  border:1px solid var(--border);
-  border-radius:16px;
-  padding:20px;
-}
-.stat-icon{
-  width:43px;height:43px;
-  border-radius:13px;
-  background:var(--purple-light);
-  display:grid;
-  place-items:center;
-  font-size:20px;
-  margin-bottom:16px;
-}
-.stat-card h3{font-size:25px;margin:0 0 4px}
-.stat-card p{color:var(--muted);font-size:12px;margin:0}
-.stat-note{font-size:11px;color:var(--muted);margin-top:12px}
-.content-grid{
-  display:grid;
-  grid-template-columns:1.4fr 1fr;
-  gap:17px;
-  margin-top:20px;
-}
-.panel h3{font-size:15px;margin:0 0 17px}
-.empty-state{
-  padding:30px 15px;
-  text-align:center;
-  color:var(--muted);
-  font-size:13px;
-}
-.empty-state .big-icon{font-size:32px;margin-bottom:10px}
-.quick-actions{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:10px;
-}
-.quick-action{
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:16px 12px;
-  background:white;
-  text-align:right;
-  color:var(--text);
-}
-.quick-action:hover{border-color:var(--purple)}
-.quick-action span{display:block;font-size:22px;margin-bottom:8px}
-.quick-action strong{font-size:13px}
-.quick-action small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
-.form-card{
-  background:white;
-  border:1px solid var(--border);
-  border-radius:16px;
-  padding:24px;
-  margin-bottom:18px;
-}
-.form-card h3{margin:0 0 20px;font-size:16px}
-.field{margin-bottom:17px}
-.field label{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
-.field input{
-  width:100%;
-  padding:13px 14px;
-  border:1px solid var(--border);
-  background:#fafafd;
-  border-radius:10px;
-  outline:none;
-  font-size:14px;
-}
-.field input:focus{border-color:var(--purple)}
-.primary-btn{
-  background:var(--purple);
-  color:white;
-  border:0;
-  border-radius:10px;
-  padding:12px 22px;
-  font-weight:600;
-}
-.primary-btn:hover{background:#6252c5}
-.secondary-btn{
-  background:#f0effb;
-  color:var(--purple);
-  border:0;
-  border-radius:10px;
-  padding:11px 17px;
-}
-.danger{background:#fff0f1!important;color:#c13e4a!important}
-.products-list .product{
-  background:white;
-  border:1px solid var(--border);
-  padding:17px;
-  border-radius:13px;
-  margin:12px 0;
-}
-.product img{width:100px;height:100px;object-fit:cover;border-radius:10px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.actions button{flex:1;min-width:100px}
-#message,#offerMessage,#storeMessage{font-size:13px;color:var(--muted);margin-top:10px}
-.check-row{display:flex;align-items:center;gap:10px;font-size:13px;margin:15px 0}
-.check-row input{width:auto}
-.page-description{color:var(--muted);font-size:13px;margin:-5px 0 22px}
-.placeholder-box{
-  border:1px dashed #d9d7e8;
-  border-radius:15px;
-  padding:35px 20px;
-  text-align:center;
-  background:#fff;
-}
-.placeholder-box strong{display:block;margin:10px}
-.placeholder-box p{color:var(--muted);font-size:13px;margin:0}
-#products{margin-top:15px}
-
-@media(max-width:1050px){
-  .stats{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:700px){
-  .sidebar{
-    width:70px;
-    padding:18px 8px;
+  body {
+    overflow-x: hidden;
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
   }
-  .brand{justify-content:center;padding:5px 0 22px}
-  .brand-text,.nav-title,.nav-label,.account-info{display:none}
-  .brand-logo{width:43px;height:43px}
-  .nav-btn{justify-content:center;padding:13px 5px}
-  .nav-icon{font-size:21px}
-  .account{justify-content:center;padding:5px 0}
-  .main{
-    width:calc(100% - 70px);
-    margin-right:70px;
-    padding:22px 14px;
+
+  .app {
+    display: block;
+    width: 100%;
+    min-height: 100vh;
   }
-  .topbar{align-items:flex-start;gap:10px}
-  .topbar h1{font-size:19px}
-  .store-status{font-size:10px;padding:7px 9px}
-  .welcome{padding:23px 18px}
-  .welcome h2{font-size:20px}
-  .stats{gap:9px}
-  .stat-card{padding:14px}
-  .stat-card h3{font-size:21px}
-  .content-grid{grid-template-columns:1fr}
-  .form-card{padding:17px}
-}
-.analytics-filters {
+
+  /* القائمة السفلية */
+  .sidebar {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    min-height: 72px;
+    padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
+    background: #fff;
+    color: var(--text);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -5px 25px #2022360c;
+    z-index: 100;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+  }
+
+  .brand,
+  .nav-title,
+  .sidebar-bottom {
+    display: none;
+  }
+
+.sidebar > .nav-btn {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 2px;
+  border-radius: 12px;
+  color: #85899d;
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 20px 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  font-size: 10px;
+  white-space: nowrap;
 }
 
-.filter-btn {
-  border: 1px solid var(--border);
-  background: white;
-  color: var(--text);
-  padding: 10px 18px;
-  border-radius: 10px;
-  font-size: 13px;
-  transition: .2s;
-}
+  .nav-btn {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 8px 2px;
+    border-radius: 12px;
+    color: #85899d;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+    font-size: 10px;
+    white-space: nowrap;
+  }
 
-.filter-btn:hover {
-  border-color: var(--purple);
-  color: var(--purple);
-}
+  .nav-btn:hover,
+  .nav-btn.active {
+    background: var(--purple-light);
+    color: var(--purple);
+  }
 
-.filter-btn.active {
-  background: var(--purple);
-  color: white;
-  border-color: var(--purple);
-}
+  .nav-btn.active {
+    border-right: 0;
+  }
 
-@media(max-width:700px) {
-  .analytics-filters {
+  .nav-icon {
+    width: auto;
+    font-size: 21px;
+    line-height: 1.2;
+  }
+
+  .nav-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  /* المحتوى الرئيسي */
+  .main {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 20px 15px 30px;
+  }
+
+  .topbar {
+    align-items: center;
+    margin-bottom: 22px;
+    gap: 10px;
+  }
+
+  .topbar h1 {
+    font-size: 21px;
+    font-weight: 700;
+  }
+
+  .topbar p {
+    font-size: 12px;
+  }
+
+  .top-actions {
+    gap: 6px;
+  }
+
+  .store-status {
+    padding: 7px 10px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  /* الترحيب */
+  .welcome {
+    padding: 23px 19px;
+    border-radius: 17px;
+    margin-bottom: 25px;
+  }
+
+  .welcome h2 {
+    font-size: 19px;
+    line-height: 1.6;
+  }
+
+  .welcome p {
+    font-size: 12px;
+    line-height: 1.8;
+    max-width: 90%;
+  }
+
+  .welcome:after {
+    font-size: 65px;
+    left: 12px;
+    top: 15px;
+  }
+
+  /* العناوين */
+  .section-heading {
+    margin: 25px 0 14px;
+    gap: 10px;
+  }
+
+  .section-heading h2 {
+    font-size: 16px;
+  }
+
+  .section-heading p {
+    font-size: 11px;
+  }
+
+  /* الإحصائيات */
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 15px 13px;
+    border-radius: 15px;
+  }
+
+  .stat-icon {
+    width: 37px;
+    height: 37px;
+    font-size: 18px;
+    margin-bottom: 13px;
+  }
+
+  .stat-card h3 {
+    font-size: 23px;
+    margin-bottom: 5px;
+  }
+
+  .stat-card p {
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .stat-note {
+    font-size: 10px;
+  }
+
+  /* الأقسام والبطاقات */
+  .content-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    margin-top: 17px;
+  }
+
+  .panel {
+    padding: 17px;
+    border-radius: 15px;
+  }
+
+  .panel h3 {
+    font-size: 15px;
+  }
+
+  .quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .quick-action {
+    padding: 14px 11px;
+    border-radius: 12px;
+  }
+
+  /* النماذج */
+  .form-card {
+    padding: 18px 15px;
+    border-radius: 15px;
+    margin-bottom: 15px;
+  }
+
+  .form-card h3 {
+    font-size: 16px;
+    margin-bottom: 17px;
+  }
+
+  .field {
+    margin-bottom: 16px;
+  }
+
+  .field label {
+    font-size: 13px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 47px;
+    padding: 12px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: #fafafd;
+  }
+
+  .primary-btn,
+  .secondary-btn {
+    min-height: 45px;
+    padding: 11px 17px;
+    border-radius: 11px;
+    font-size: 13px;
+  }
+
+  /* المنتجات */
+  .products-list .product {
+    padding: 13px;
+    border-radius: 14px;
+    margin: 11px 0;
+  }
+
+  .product img {
+    width: 82px;
+    height: 82px;
+    border-radius: 11px;
+    flex-shrink: 0;
+  }
+
+  .actions {
     gap: 7px;
   }
 
+  .actions button {
+    min-width: 0;
+    min-height: 40px;
+    font-size: 12px;
+    padding: 9px 10px;
+  }
+
+  /* الفلاتر */
+  .analytics-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 16px 0;
+  }
+
   .filter-btn {
-    padding: 9px 12px;
+    min-height: 42px;
+    padding: 9px 7px;
     font-size: 12px;
   }
+
+  /* الحالات الفارغة */
+  .empty-state {
+    padding: 25px 12px;
+    line-height: 1.8;
+  }
+
+  .placeholder-box {
+    padding: 25px 15px;
+  }
+
+  .page-description {
+    font-size: 12px;
+    line-height: 1.8;
+    margin-bottom: 18px;
+  }
+
+  /* منع خروج العناصر عن الشاشة */
+  .page,
+  .panel,
+  .form-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  img {
+    max-width: 100%;
+  }
 }
-</style>
+
+/* الشاشات الصغيرة جدًا */
+@media (max-width: 380px) {
+  .main {
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+
+  .nav-btn {
+    font-size: 9px;
+  }
+
+  .nav-icon {
+    font-size: 19px;
+  }
+
+  .stat-card {
+    padding: 12px 10px;
+  }
+
+  .stat-card h3 {
+    font-size: 20px;
+  }
+}
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
@@ -535,20 +538,40 @@ button{cursor:pointer}
       <label>وصف المنتج</label>
       <input id="description" placeholder="اكتب وصفًا مختصرًا للمنتج">
     </div>
-    <div class="field">
-      <label>التصنيف</label>
-      <input id="category" placeholder="مثال: شوكولاتة">
-    </div>
+<div class="field">
+  <label>التصنيف</label>
+  <select id="category">
+    <option value="">جاري تحميل التصنيفات...</option>
+  </select>
+</div>
     <div class="field">
       <label>صورة المنتج</label>
       <input id="image" type="file" accept="image/*">
     </div>
     <button class="primary-btn" onclick="addProduct()">إضافة المنتج</button>
-    <div id="message"></div>
+<div id="message"></div>
+  </div>
+
+  <!-- إدارة التصنيفات -->
+  <div class="form-card">
+    <h3>إدارة التصنيفات</h3>
+    <p>أضف تصنيفات متجرك ونظّم منتجاتك.</p>
+
+    <div class="field">
+      <label>اسم التصنيف الجديد</label>
+      <input id="newCategoryName" placeholder="مثال: شوكولاتة">
+    </div>
+
+    <button class="primary-btn" onclick="addCategory()">
+      إضافة تصنيف
+    </button>
+
+    <div id="categoriesMessage"></div>
+    <div id="categoriesList"></div>
   </div>
 
   <div class="section-heading">
-    <div>
+        <div>
       <h2>منتجات متجرك</h2>
       <p>إدارة المنتجات الحالية</p>
     </div>
@@ -969,10 +992,11 @@ async function login() {
     document.getElementById("login").classList.add("hidden");
     document.getElementById("dashboard").classList.remove("hidden");
 
-    await loadStore();
-    await loadOffer();
-    await loadProducts();
-    await loadAnalytics();
+await loadStore();
+await loadOffer();
+await loadCategories();
+await loadProducts();
+await loadAnalytics();
 
   } catch (e) {
     msg.textContent = "تعذر الاتصال بالخادم";
@@ -1329,8 +1353,30 @@ availability.onclick = async () => {
       const nameInput = makeInput("اسم المنتج", p.name);
       const priceInput = makeInput("السعر", p.price, "number");
       const descInput = makeInput("الوصف", p.description);
-      const categoryInput = makeInput("التصنيف", p.category);
+const categoryLabel = document.createElement("label");
+categoryLabel.textContent = "التصنيف";
 
+const categoryInput = document.createElement("select");
+categoryInput.style.display = "block";
+categoryInput.style.width = "100%";
+categoryInput.style.marginBottom = "10px";
+
+const defaultOption = document.createElement("option");
+defaultOption.value = "";
+defaultOption.textContent = "اختر التصنيف";
+categoryInput.appendChild(defaultOption);
+
+storeCategories.forEach(category => {
+  const option = document.createElement("option");
+  option.value = category.name;
+  option.textContent = category.name;
+  categoryInput.appendChild(option);
+});
+
+categoryInput.value = p.category || "";
+
+categoryLabel.appendChild(categoryInput);
+form.appendChild(categoryLabel);
       const save = document.createElement("button");
       save.textContent = "حفظ التعديلات";
       const imageInput = document.createElement("input");
@@ -1475,6 +1521,37 @@ if(imageFile.size > 5 * 1024 * 1024){
 
   }catch(e){
     box.textContent = "خطأ: " + e.message;
+  }
+}
+let storeCategories = [];
+
+async function loadCategories(){
+  const select = document.getElementById("category");
+
+  try {
+    const res = await fetch(API + "/api/admin/categories", {
+      headers: {
+        "Authorization": "Bearer " + adminToken
+      }
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "تعذر تحميل التصنيفات");
+
+    storeCategories = data.categories || [];
+
+    select.innerHTML = '<option value="">اختر التصنيف</option>';
+
+    storeCategories.forEach(category => {
+      const option = document.createElement("option");
+      option.value = category.name;
+      option.textContent = category.name;
+      select.appendChild(option);
+    });
+
+  } catch (e) {
+    select.innerHTML = '<option value="">تعذر تحميل التصنيفات</option>';
+    console.error(e);
   }
 }
 async function addProduct(){
@@ -1920,6 +1997,501 @@ login();
   margin:15px auto;
   cursor:grab;
 }
+
+/* بطاقات المنتجات - تصميم الجوال */
+@media (max-width: 700px) {
+
+  .products-list .product:has(img) {
+    display: grid;
+    grid-template-columns: 86px minmax(0, 1fr);
+    column-gap: 13px;
+    align-items: start;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid #ececf2;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px #20223606;
+  }
+
+  .products-list .product img {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    width: 86px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin: 0;
+  }
+
+  .products-list .product h3 {
+    grid-column: 2;
+    margin: 2px 0 7px;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .products-list .product p {
+    grid-column: 2;
+    margin: 0 0 5px;
+    font-size: 11px;
+    line-height: 1.7;
+    color: #85899d;
+    overflow-wrap: anywhere;
+  }
+
+  .products-list .product p:first-of-type {
+    color: var(--purple);
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .products-list .product .actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 13px;
+  }
+
+  .products-list .product .actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+
+  .products-list .product > div:not(.actions) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .products-list .product form,
+  .products-list .product label {
+    min-width: 0;
+  }
+
+  .products-list .product input,
+  .products-list .product select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px;
+    margin: 7px 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fafafd;
+    font: inherit;
+  }
+}
+
+
+/* تحسين صفحة إدارة المنتجات */
+@media (max-width: 700px) {
+
+  #productsPage > .section-heading {
+    margin-top: 8px;
+    margin-bottom: 18px;
+  }
+
+  #productsPage > .form-card {
+    padding: 19px 16px;
+    border-radius: 17px;
+    margin-bottom: 15px;
+  }
+
+  #productsPage > .form-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 19px;
+  }
+
+  #productsPage > .form-card .field input,
+  #productsPage > .form-card .field select {
+    min-height: 49px;
+    background: #f8f8fc;
+    border: 1px solid #e9e9f1;
+    border-radius: 11px;
+    padding: 12px;
+  }
+
+  #productsPage > .form-card .field input[type="file"] {
+    min-height: auto;
+    padding: 11px;
+    font-size: 12px;
+  }
+
+  #productsPage > .form-card .primary-btn {
+    width: 100%;
+    min-height: 48px;
+    font-size: 14px;
+  }
+
+  #productsPage > .form-card > p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+    margin: -8px 0 17px;
+  }
+
+  #categoriesList {
+    margin-top: 15px;
+    min-width: 0;
+  }
+
+  #productsPage > .section-heading:not(:first-child) {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  #productsPage > .section-heading h2 {
+    font-size: 17px;
+  }
+}
+
+/* تحسين صفحة العروض للجوال */
+@media (max-width: 700px) {
+  #offersPage {
+    min-width: 0;
+  }
+
+  #offersPage > .section-heading {
+    margin: 8px 0 18px;
+  }
+
+  #offersPage > .section-heading h2 {
+    font-size: 19px;
+  }
+
+  #offersPage > .section-heading p {
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  #offersPage .placeholder-box {
+    padding: 16px;
+    border-radius: 15px;
+    font-size: 12px;
+    line-height: 1.9;
+    margin-bottom: 18px;
+  }
+
+  #offersPage > .form-card {
+    padding: 19px 15px;
+    margin-bottom: 16px;
+    border-radius: 17px;
+    min-width: 0;
+  }
+
+  #offersPage > .form-card h3 {
+    font-size: 16px;
+    margin-bottom: 18px;
+  }
+
+  #offersPage .field {
+    min-width: 0;
+    margin-bottom: 15px;
+  }
+
+  #offersPage .field input,
+  #offersPage .field textarea,
+  #offersPage .field select {
+    width: 100%;
+    min-height: 47px;
+    font-size: 14px;
+    border-radius: 11px;
+  }
+
+  #offersPage .field input[type="file"] {
+    min-height: auto;
+    padding: 11px;
+    font-size: 12px;
+  }
+
+  #offersPage .form-card img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    max-height: 190px;
+    object-fit: contain;
+    border-radius: 12px;
+    margin: 10px 0;
+  }
+
+  #offersPage .primary-btn {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 8px;
+  }
+
+  #offersPage input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    accent-color: var(--purple);
+  }
+}
+
+/* تحسين الرئيسية للجوال */
+@media (max-width: 700px) {
+  #home {
+    min-width: 0;
+  }
+
+  #home .welcome {
+    padding: 22px 18px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+  }
+
+  #home .welcome h2 {
+    font-size: 20px;
+    line-height: 1.6;
+  }
+
+  #home .welcome p {
+    font-size: 12px;
+    line-height: 1.9;
+  }
+
+  #home > .section-heading {
+    margin: 0 0 14px;
+  }
+
+  #home > .section-heading h2 {
+    font-size: 18px;
+  }
+
+  #home .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  #home .stat-card {
+    min-width: 0;
+    padding: 15px 12px;
+    border-radius: 15px;
+  }
+
+  #home .stat-icon {
+    width: 35px;
+    height: 35px;
+    font-size: 17px;
+    margin-bottom: 10px;
+  }
+
+  #home .stat-card h3 {
+    font-size: 23px;
+    margin: 0 0 5px;
+  }
+
+  #home .stat-card p {
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  #home .content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+
+  #home .panel {
+    min-width: 0;
+    padding: 17px 14px;
+    border-radius: 16px;
+  }
+
+  #home .panel > h3 {
+    font-size: 15px;
+    margin-bottom: 15px;
+  }
+
+  #home .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  #home .quick-action {
+    min-width: 0;
+    padding: 14px 10px;
+    border-radius: 13px;
+    text-align: right;
+  }
+
+  #home .quick-action strong {
+    display: block;
+    font-size: 12px;
+    margin: 7px 0 4px;
+  }
+
+  #home .quick-action small {
+    display: block;
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  #home .empty-state {
+    padding: 22px 12px;
+    font-size: 12px;
+    line-height: 2;
+  }
+}
+
+/* تحسين الإحصائيات للجوال */
+@media (max-width: 700px) {
+  #analyticsPage {
+    min-width: 0;
+  }
+
+  #analyticsPage > .section-heading {
+    margin: 8px 0 17px;
+  }
+
+  #analyticsPage .section-heading h2 {
+    font-size: 19px;
+  }
+
+  #analyticsPage .section-heading p {
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  #analyticsPage .analytics-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 17px;
+  }
+
+  #analyticsPage .filter-btn {
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 3px;
+    font-size: 11px;
+    white-space: nowrap;
+    border-radius: 10px;
+  }
+
+  #analyticsPage .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #analyticsPage .stat-card {
+    min-width: 0;
+    padding: 15px 11px;
+    border-radius: 15px;
+  }
+
+  #analyticsPage .stat-card h3 {
+    font-size: 21px;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+
+  #analyticsPage .stat-card p {
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  #analyticsPage .placeholder-box {
+    min-width: 0;
+    padding: 16px 12px;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  #analyticsPage .placeholder-box strong {
+    font-size: 14px;
+  }
+
+  #analyticsPage .placeholder-box > div {
+    height: 260px !important;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #analyticsChart {
+    max-width: 100%;
+  }
+
+  #analyticsPage .placeholder-box p {
+    font-size: 11px;
+    line-height: 1.8;
+  }
+}
+
+/* تحسين إعدادات المتجر للجوال */
+@media (max-width: 700px) {
+  #settingsPage {
+    min-width: 0;
+  }
+
+  #settingsPage > .section-heading {
+    margin: 8px 0 18px;
+  }
+
+  #settingsPage .section-heading h2 {
+    font-size: 19px;
+  }
+
+  #settingsPage .section-heading p {
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  #settingsPage .form-card {
+    padding: 20px 16px;
+    border-radius: 17px;
+  }
+
+  #settingsPage .form-card h3 {
+    font-size: 16px;
+    margin-bottom: 20px;
+  }
+
+  #settingsPage .field {
+    margin-bottom: 17px;
+  }
+
+  #settingsPage .field input {
+    width: 100%;
+    min-height: 49px;
+    font-size: 14px;
+    border-radius: 11px;
+  }
+
+  #settingsPage .primary-btn {
+    width: 100%;
+    min-height: 49px;
+    margin-top: 7px;
+  }
+}
+
+/* تحسين إضافي لتناسق بطاقات المنتجات */
+@media (max-width: 700px) {
+  .products-list .product .actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .products-list .product .actions button {
+    padding: 8px 4px;
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  #analyticsPage .stat-card:nth-child(4) h3 {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+}
+
 </style>
 
 <div id="cropModal">
